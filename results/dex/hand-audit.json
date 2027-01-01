@@ -1,0 +1,74 @@
+{
+  "environment": "AdroitHandPen-v2",
+  "engine": "MuJoCo 4.2.0",
+  "passed": true,
+  "findings": [
+    {
+      "name": "compiled sizes",
+      "passed": true,
+      "detail": "nq=30 nv=30 nu=24 nbody=30 ntendon=44"
+    },
+    {
+      "name": "hand joint count",
+      "passed": true,
+      "detail": "24 named hand joints"
+    },
+    {
+      "name": "position-servo law",
+      "passed": true,
+      "detail": "all 24 actuators are affine position servos"
+    },
+    {
+      "name": "finite joint limits",
+      "passed": true,
+      "detail": "every hand joint has a finite range"
+    },
+    {
+      "name": "pen inertia is positive definite",
+      "passed": true,
+      "detail": "mass=0.182038 kg inertia=[0.000285827460746646, 0.00028461851973944353, 2.228111925174874e-05]"
+    },
+    {
+      "name": "hand collision geometry",
+      "passed": true,
+      "detail": "22 colliding hand geoms, 26 colliding geoms in the scene"
+    },
+    {
+      "name": "tactile array",
+      "passed": true,
+      "detail": "21 touch sensors"
+    },
+    {
+      "name": "tendons are joint couplings, not actuators",
+      "passed": true,
+      "detail": "44 limited tendons, 0 tendon actuators"
+    },
+    {
+      "name": "palm frame",
+      "passed": true,
+      "detail": "palm normal in world [0.01788449914127538, -0.0056496246410199236, 0.9998240977451389]"
+    }
+  ],
+  "solver": {
+    "timestep_s": 0.002,
+    "integrator": "mjINT_EULER",
+    "solver": "mjSOL_NEWTON",
+    "cone": "mjCONE_PYRAMIDAL",
+    "noslip_iterations": 20,
+    "impratio": 1.0
+  },
+  "pen": {
+    "mass_kg": 0.1820379053855769,
+    "inertia_kg_m2": [
+      0.000285827460746646,
+      0.00028461851973944353,
+      2.228111925174874e-05
+    ],
+    "friction": [
+      1.0,
+      0.5,
+      0.01
+    ],
+    "condim": 4
+  }
+}

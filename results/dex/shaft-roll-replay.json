@@ -1,0 +1,26 @@
+{
+  "audit": {
+    "verdict": "sustained_roll",
+    "sustained": true,
+    "net_turns": -2.0319184460337785,
+    "directedness": 0.6629079835851487,
+    "retained_samples": 41392,
+    "retained_duration_s": 82.78199999998337,
+    "contact_fraction": 1.0,
+    "palm_fraction": 0.0,
+    "maximum_palm_distance_mm": 58.81879796637357,
+    "maximum_tilt_deg": 6.792601537043741,
+    "maximum_wrist_speed_rad_s": 0.027467366155819406,
+    "protocol": {
+      "retention_radius_m": 0.09,
+      "minimum_planarity": 0.7,
+      "maximum_wrist_speed_rad_s": 2.0,
+      "maximum_contact_gap_s": 0.05,
+      "sustained_turns": 2.0
+    }
+  },
+  "cycles": 178,
+  "lost": false,
+  "adaptations": [],
+  "hold_drift_deg": 2.944350287893194
+}

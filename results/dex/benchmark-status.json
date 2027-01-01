@@ -1,0 +1,50 @@
+{
+  "host": {
+    "os": "macOS 15.6.1",
+    "arch": "arm64",
+    "python": "3.12",
+    "torch_installed": false,
+    "cuda_available": false
+  },
+  "dexart": {
+    "exists": true,
+    "source": "https://github.com/Kami-code/dexart-release",
+    "official_pins": ["sapien==2.2.1", "gym==0.25.2", "open3d==0.14.1"],
+    "local_checkout": "runs/adroit/benchmarks/dexart/release",
+    "assets_present": false,
+    "evaluation_ran": false,
+    "attempts": [
+      "pip install sapien==2.2.1 failed: only 3.0.2 and 3.0.3 are available for this interpreter.",
+      "gym 0.25.2 installed.",
+      "create_env(task_name='faucet', use_visual_obs=False, use_gui=False) failed with AttributeError: module 'sapien.core' has no attribute 'VulkanRenderer'.",
+      "sapien.Scene() with the default renderer failed with RuntimeError: failed to find a rendering device.",
+      "A physics-only SAPIEN 3 scene did step. That is not the DexArt task interface."
+    ],
+    "blockers": [
+      "DexArt requires SAPIEN 2.2.1, which is not installable here.",
+      "SAPIEN 3.0.3 does not provide sapien.core.VulkanRenderer, which DexArt imports.",
+      "The DexArt asset directory is absent."
+    ]
+  },
+  "dexh2r": {
+    "exists": true,
+    "source": "https://github.com/4DVLab/DexH2R",
+    "commit": "43c5e5c948396e9ab4ea2040b445b70e36046459",
+    "local_checkout": "runs/adroit/benchmarks/dexh2r/release",
+    "dataset_present": false,
+    "evaluation_ran": false,
+    "blockers": [
+      "The public clone contains code and a README, and no dataset directory.",
+      "GraspAndMotionet/README.md states the code was tested on CentOS with CUDA 12.1 and installs pytorch-cuda=12.1.",
+      "This host has no CUDA device, and torch is not installed.",
+      "The official protocol scores recorded handover sequences. Those sequences were not downloaded."
+    ]
+  },
+  "dexbench": {
+    "exists": true,
+    "evaluation_ran": false,
+    "blockers": [
+      "The RLWRLD release documents an NVIDIA GPU or hosted-runner requirement. This host is Apple Silicon and has no NVIDIA device."
+    ]
+  }
+}

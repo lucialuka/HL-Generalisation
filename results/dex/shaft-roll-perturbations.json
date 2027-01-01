@@ -1,0 +1,176 @@
+[
+  {
+    "shift_mm": [
+      0,
+      0
+    ],
+    "lost": false,
+    "cycles": 178,
+    "adaptations": [],
+    "audit": {
+      "verdict": "sustained_roll",
+      "sustained": true,
+      "net_turns": -2.0319184460337785,
+      "directedness": 0.6629079835851487,
+      "retained_samples": 41392,
+      "retained_duration_s": 82.78199999998337,
+      "contact_fraction": 1.0,
+      "palm_fraction": 0.0,
+      "maximum_palm_distance_mm": 58.81879796637357,
+      "maximum_tilt_deg": 6.792601537043741,
+      "maximum_wrist_speed_rad_s": 0.027467366155819406,
+      "protocol": {
+        "retention_radius_m": 0.09,
+        "minimum_planarity": 0.7,
+        "maximum_wrist_speed_rad_s": 2.0,
+        "maximum_contact_gap_s": 0.05,
+        "sustained_turns": 2.0
+      }
+    }
+  },
+  {
+    "shift_mm": [
+      1.0,
+      0
+    ],
+    "lost": false,
+    "cycles": 177,
+    "adaptations": [],
+    "audit": {
+      "verdict": "sustained_roll",
+      "sustained": true,
+      "net_turns": -2.034457908136302,
+      "directedness": 0.657497388372318,
+      "retained_samples": 41124,
+      "retained_duration_s": 82.24599999998462,
+      "contact_fraction": 1.0,
+      "palm_fraction": 0.0,
+      "maximum_palm_distance_mm": 60.5472751328616,
+      "maximum_tilt_deg": 7.461890088293142,
+      "maximum_wrist_speed_rad_s": 0.029994818595687835,
+      "protocol": {
+        "retention_radius_m": 0.09,
+        "minimum_planarity": 0.7,
+        "maximum_wrist_speed_rad_s": 2.0,
+        "maximum_contact_gap_s": 0.05,
+        "sustained_turns": 2.0
+      }
+    }
+  },
+  {
+    "shift_mm": [
+      -1.0,
+      0
+    ],
+    "lost": false,
+    "cycles": 172,
+    "adaptations": [],
+    "audit": {
+      "verdict": "sustained_roll",
+      "sustained": true,
+      "net_turns": -2.0279124166699485,
+      "directedness": 0.6371040379672189,
+      "retained_samples": 40035,
+      "retained_duration_s": 80.0679999999897,
+      "contact_fraction": 1.0,
+      "palm_fraction": 0.0,
+      "maximum_palm_distance_mm": 60.95708797361225,
+      "maximum_tilt_deg": 7.312603481191892,
+      "maximum_wrist_speed_rad_s": 0.03247470388743922,
+      "protocol": {
+        "retention_radius_m": 0.09,
+        "minimum_planarity": 0.7,
+        "maximum_wrist_speed_rad_s": 2.0,
+        "maximum_contact_gap_s": 0.05,
+        "sustained_turns": 2.0
+      }
+    }
+  },
+  {
+    "shift_mm": [
+      0,
+      1.0
+    ],
+    "lost": false,
+    "cycles": 177,
+    "adaptations": [],
+    "audit": {
+      "verdict": "sustained_roll",
+      "sustained": true,
+      "net_turns": -2.030710443272285,
+      "directedness": 0.6574660065511727,
+      "retained_samples": 41168,
+      "retained_duration_s": 82.33399999998441,
+      "contact_fraction": 1.0,
+      "palm_fraction": 0.0,
+      "maximum_palm_distance_mm": 59.851426049028476,
+      "maximum_tilt_deg": 7.056200261238482,
+      "maximum_wrist_speed_rad_s": 0.028939923998854176,
+      "protocol": {
+        "retention_radius_m": 0.09,
+        "minimum_planarity": 0.7,
+        "maximum_wrist_speed_rad_s": 2.0,
+        "maximum_contact_gap_s": 0.05,
+        "sustained_turns": 2.0
+      }
+    }
+  },
+  {
+    "shift_mm": [
+      0,
+      -1.0
+    ],
+    "lost": false,
+    "cycles": 177,
+    "adaptations": [],
+    "audit": {
+      "verdict": "sustained_roll",
+      "sustained": true,
+      "net_turns": -2.0298612875565003,
+      "directedness": 0.6582029460432145,
+      "retained_samples": 41174,
+      "retained_duration_s": 82.34599999998439,
+      "contact_fraction": 1.0,
+      "palm_fraction": 0.0,
+      "maximum_palm_distance_mm": 59.54301683506226,
+      "maximum_tilt_deg": 6.938977883207636,
+      "maximum_wrist_speed_rad_s": 0.02854300746834191,
+      "protocol": {
+        "retention_radius_m": 0.09,
+        "minimum_planarity": 0.7,
+        "maximum_wrist_speed_rad_s": 2.0,
+        "maximum_contact_gap_s": 0.05,
+        "sustained_turns": 2.0
+      }
+    }
+  },
+  {
+    "shift_mm": [
+      1.5,
+      -1.0
+    ],
+    "lost": false,
+    "cycles": 171,
+    "adaptations": [],
+    "audit": {
+      "verdict": "sustained_roll",
+      "sustained": true,
+      "net_turns": -2.027370696246881,
+      "directedness": 0.6449564642452023,
+      "retained_samples": 39808,
+      "retained_duration_s": 79.61399999999075,
+      "contact_fraction": 1.0,
+      "palm_fraction": 0.0,
+      "maximum_palm_distance_mm": 60.52326510861407,
+      "maximum_tilt_deg": 7.00906657830009,
+      "maximum_wrist_speed_rad_s": 0.043917227342675516,
+      "protocol": {
+        "retention_radius_m": 0.09,
+        "minimum_planarity": 0.7,
+        "maximum_wrist_speed_rad_s": 2.0,
+        "maximum_contact_gap_s": 0.05,
+        "sustained_turns": 2.0
+      }
+    }
+  }
+]
