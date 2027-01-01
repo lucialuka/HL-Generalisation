@@ -1,0 +1,26 @@
+{
+  "scope": "Repeated retained finger strokes on the current ADROIT cradle, scored by the strict heading audit",
+  "single_stroke_held_heading_deg": {
+    "RFJ2+0.25": -10.1,
+    "LFJ2-0.25": -7.0,
+    "LFJ3+0.25": -6.2,
+    "FFJ2+0.25": -6.1,
+    "LFJ3-0.25": 5.2,
+    "MFJ2+0.25": -4.7
+  },
+  "external_yaw_0.05_Nm_1s_deg": 1.1,
+  "repeated_small_strokes": [
+    {"offsets": {"LFJ3": -0.12}, "heading_turns": 0.003, "directedness": 0.01, "verdict": "oscillation", "lost": false},
+    {"offsets": {"LFJ3": 0.12}, "heading_turns": -0.005, "directedness": 0.00, "verdict": "oscillation", "lost": false},
+    {"offsets": {"RFJ2": 0.12}, "heading_turns": -0.001, "directedness": 0.01, "verdict": "oscillation", "lost": false},
+    {"offsets": {"FFJ2": 0.12}, "heading_turns": -0.013, "directedness": 0.07, "verdict": "oscillation", "lost": false},
+    {"offsets": {"FFJ3": 0.15, "LFJ3": -0.15}, "heading_turns": -0.004, "directedness": 0.06, "verdict": "oscillation", "lost": false},
+    {"offsets": {"FFJ3": -0.15, "LFJ3": 0.15}, "heading_turns": -0.010, "directedness": 0.23, "verdict": "static", "lost": false},
+    {"offsets": {"THJ4": 0.15, "LFJ3": -0.12}, "heading_turns": -0.003, "directedness": 0.00, "verdict": "oscillation", "lost": false}
+  ],
+  "larger_repeated_strokes": [
+    {"joint": "RFJ2+0.25", "heading_turns": -0.100, "lost": true, "cycles": 11},
+    {"joint": "LFJ2-0.25", "heading_turns": -0.125, "lost": true, "cycles": 4},
+    {"joint": "LFJ3-0.25", "heading_turns": -0.091, "directedness": 0.03, "lost": false, "cycles": 40}
+  ]
+}

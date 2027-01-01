@@ -241,9 +241,12 @@ solver option. The torsional coefficient is $0.5$. A contact whose normal lies
 near the palm normal resists exactly the heading change that end-over-end
 spinning requires.
 
-A side cradle can still change the heading by a few degrees. After one
-little-finger stroke of about $8$ degrees, a search over the other finger
-joints found no retained stroke that continued in the same direction. The
+A side cradle can still change the heading by a few degrees. On the current
+cradle, the largest retained single stroke in a joint sweep was $10.1$
+degrees. Repeating the smaller strokes for 60 cycles left the pen held and
+left the net heading below $0.02$ turns. The larger repeated strokes either
+dropped the pen or rocked it. An external yaw torque of $0.05$\,N\,m for
+$1$\,s changed the retained heading by $1.1$ degrees. The
 shooting controller, which rolls candidate commands forward in a copy of the
 simulator, finished seed 0 as an oscillation of $-0.082$ heading turns. A
 keyframe search scored by the strict audit reached $0.114$ heading turns and
@@ -507,7 +510,8 @@ of the audits are under \path{results/dex}. The engine report is
 \path{results/dex/published-spin-bank.json}. The nominal roll audit is
 \path{results/dex/shaft-roll-replay.json}, and the replay is
 \path{results/dex/shaft-roll-replay.mp4}. The heading audit of that same
-trial is \path{results/dex/heading-during-roll.json}. The DexArt and DexH2R blockers are
+trial is \path{results/dex/heading-during-roll.json}. The repeated heading
+strokes are in \path{results/dex/heading-stroke-search.json}. The DexArt and DexH2R blockers are
 in \path{results/dex/benchmark-status.json}.
 
 \begin{thebibliography}{99}

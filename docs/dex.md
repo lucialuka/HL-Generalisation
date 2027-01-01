@@ -24,7 +24,7 @@ Under that protocol, the repository's published open-loop pen-spin bank is balli
 
 With the pen resting on the palm, an external yaw torque of 0.5 N·m produces no retained rotation. A fingertip drag produces about 0.008 N·m of yaw torque. Setting the no-slip iteration count to zero does not unlock the pen, so the lock is frictional rather than a solver artifact of that option.
 
-A side-supported grasp, with the palm rolled so the pen rests on finger pads, can change the heading by about 0.1 to 0.2 turns while the hand still holds the pen. The shooting controller, scored on seed 0, did not sustain that heading change: `results/dex/mpc-seed0.json` records an oscillation of −0.082 turns. After the pen settles flat onto the palm, yaw is locked again.
+A side-supported grasp can change the heading by a few degrees while the hand still holds the pen. On the current cradle the largest retained single stroke was 10.1 degrees. Repeating the smaller strokes for 60 cycles left the net heading below 0.02 turns. The record is `results/dex/heading-stroke-search.json`. The shooting controller, scored on seed 0, did not sustain that heading change: `results/dex/mpc-seed0.json` records an oscillation of −0.082 turns. After the pen settles flat onto the palm, yaw is locked again.
 
 ## Rotation about the pen shaft
 
