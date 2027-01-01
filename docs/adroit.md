@@ -151,7 +151,7 @@ strict audit in `src/hl_lab/dex/measure.py` rejects the same bank as ballistic
 on all 10 stored motions. The nominal replay leaves hand contact, and the
 wrist speed reaches several radians per second. Those loose counts are not
 in-hand spins. The retained result on this plant is shaft rotation, reported
-in [the ADROIT hand note](dex.md): −2.032 turns on the nominal reset, held,
+in [the ADROIT hand note](dex.md): −2.030 turns on the nominal reset, held,
 with the clip moving around the barrel.
 
 The released ADROIT Pen task measures target reorientation. This spin test

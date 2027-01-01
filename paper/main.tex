@@ -27,10 +27,10 @@ about its own shaft. On this plant the heading of a retained pen locks. A
 published bank of ten open-loop motions that had been scored as two-turn spins
 is ballistic under the strict heading audit: none completes a sustained
 in-hand turn. Shaft rotation is available while the barrel stays on the finger
-pads. A little-finger gait rolled the retained pen through $-2.032$ shaft
+pads. A little-finger gait rolled the retained pen through $-2.030$ shaft
 turns and then held it. The replay keeps hand contact on every sample, stays
-within $58.8$\,mm of the palm, and keeps the wrist below $0.03$\,rad/s.
-Directedness is $0.66$. All six $1$\,mm pen shifts also reach two retained
+within $58.7$\,mm of the palm, and keeps the wrist below $0.04$\,rad/s.
+Directedness is $0.91$. All six $1$\,mm pen shifts also reach two retained
 turns. We report the named dexterous-manipulation
 benchmarks that exist, the local diagnostics that were actually run, and the
 suites that were only identified. Unitree's Dex5s figures are cited as
@@ -323,8 +323,8 @@ for the target,
 \end{equation}
 and $u$ is clipped to the actuator range. On the reset posture, an $8$\,mm
 index-tip step along the palm normal reduced the tracking error from
-$8.00$\,mm to $2.52$\,mm in $0.8$\,s. The RMS error over that interval was
-$3.37$\,mm. The residual is the lag of a position servo with no commanded
+$8.00$\,mm to $2.48$\,mm in $0.8$\,s. The RMS error over that interval was
+$3.29$\,mm. The residual is the lag of a position servo with no commanded
 damping, plus the clip at the joint limits. The roll gait itself is written in
 joint space, because the measured stroke that rolls the barrel is a
 little-finger flexion, not a free-space pad path.
@@ -356,11 +356,13 @@ the controller for a window that stops advancing.
 The cradle rolls the palm so the pen lies across the finger pads. The wrist
 targets stay at that cradle for the whole trial. Each cycle flexes the little
 finger, partially unloads it, returns the flexion, and reseats the cradle.
-The successful nominal trial ran 178 cycles and then held the cradle for
-$1$\,s. The shaft-roll audit returned $-2.032$ turns, directedness $0.663$,
-contact fraction $1.0$, maximum palm distance $58.8$\,mm, maximum tilt
-$6.8$ degrees, and maximum wrist speed $0.027$\,rad/s. The hold drifted by
-$2.9$ degrees. The pen was still in the hand at the end.
+The return and the reseat each last $0.07$\,s. A $0.10$\,s return left the
+driving pad loaded long enough to drag the clip backward.
+The successful nominal trial ran 198 cycles and then held the cradle for
+$1$\,s. The shaft-roll audit returned $-2.030$ turns, directedness $0.910$,
+contact fraction $1.0$, maximum palm distance $58.7$\,mm, maximum tilt
+$6.8$ degrees, and maximum wrist speed $0.032$\,rad/s. The hold drifted by
+$3.7$ degrees. The pen was still in the hand at the end.
 
 \begin{figure}[tb]
   \centering
@@ -372,10 +374,9 @@ $2.9$ degrees. The pen was still in the hand at the end.
 \end{figure}
 
 Figure~\ref{fig:roll} shows that the angle accumulates instead of rocking
-about a fixed pose. Directedness $0.66$ means the return strokes still reverse
-part of the clip motion. The net rotation is nevertheless continuous and
-retained. The rendered replay is the 41\,s video written from that trial; the
-clip moves around the barrel while the pen stays in the fingers.
+about a fixed pose. Directedness $0.91$ means most of the clip motion stays
+in one direction. The rendered replay is the 40\,s video written from that
+trial; the clip moves around the barrel while the pen stays in the fingers.
 
 The same gait was repeated after six pen shifts of $1$\,mm, applied before the
 cradle. Every shift finished at or beyond two retained turns and held the pen.
@@ -383,8 +384,8 @@ The earlier stroke of $0.12$ had lost the two shifts along the palm's second
 tangent. The smaller stroke is what kept those trials retained.
 
 This motion is rotation about the pen's own axis. On the same nominal trial
-the strict heading audit returned $-0.008$ turns and a directedness of
-$0.013$. The shaft turned; the heading did not. It is not the end-over-end
+the strict heading audit returned $-0.009$ turns and a directedness of
+$0.021$. The shaft turned; the heading did not. It is not the end-over-end
 heading change in the Unitree Dex5s reference clips, and it does not remove
 the heading lock measured above.
 
@@ -457,7 +458,7 @@ on the other.
     \toprule
     Method and plant & Metric & Reported value \\
     \midrule
-    This gait, ADROIT pen & Retained shaft turns, nominal reset & $-2.032$, held \\
+    This gait, ADROIT pen & Retained shaft turns, nominal reset & $-2.030$, held \\
     Strict heading audit, ADROIT bank & Sustained heading spins & $0/10$ \\
     DAPG, ADROIT pen \cite{dapg} & Iterations to $90\%$ reorientation & $30$ \\
     ReBRAC, D4RL pen human \cite{rebrac} & Normalised offline return & $103.5$ \\
@@ -487,8 +488,8 @@ wrist motion inside the strict speed limit might change the heading result.
 None of those changes was used here, because the plant was required to stay
 the unmodified benchmark.
 
-The shaft-roll gait still takes about $83$\,s of simulation for two turns,
-and its directedness is $0.66$. The six tested millimetre shifts all reached
+The shaft-roll gait still takes about $80$\,s of simulation for two turns,
+and its directedness is $0.91$. The six tested millimetre shifts all reached
 two turns, which is not a claim about larger reset noise. The impedance check
 is a free-space tracking trial, not
 a contact-force experiment. The benchmark table mixes official published

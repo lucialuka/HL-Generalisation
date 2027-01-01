@@ -30,13 +30,13 @@ A side-supported grasp can change the heading by a few degrees while the hand st
 
 Heading and shaft rotation are different motions. The clip geom `cli` is fixed to the barrel, so its orientation measures roll about the pen's own axis. In the pad cradle, an external shaft torque of 0.012 N·m rolled the retained pen through about 140 degrees before the barrel migrated onto the palm and the roll stopped. A little-finger gait that strokes, partially unloads, and returns produced continuous shaft rotation without that migration.
 
-On the nominal reset the gait completed −2.032 shaft turns in 82.8 s and then held the pen. The retained interval stayed inside 58.8 mm of the palm origin, below 6.8 degrees of tilt, with hand contact on every sample and a peak wrist speed of 0.027 rad/s. Directedness was 0.66, so about one third of the accumulated clip motion reversed during the return strokes. The replay is `results/dex/shaft-roll-replay.mp4`, and the audit is `results/dex/shaft-roll-replay.json`.
+On the nominal reset the gait completed −2.030 shaft turns in 80.2 s and then held the pen. The retained interval stayed inside 58.7 mm of the palm origin, below 6.8 degrees of tilt, with hand contact on every sample and a peak wrist speed of 0.032 rad/s. Directedness was 0.91. The return and reseat are 0.07 s; a 0.10 s return left the pad loaded long enough to drag the clip backward and cut directedness to 0.66. The replay is `results/dex/shaft-roll-replay.mp4`, and the audit is `results/dex/shaft-roll-replay.json`.
 
-The same gait was repeated after six 1 mm pen shifts applied before the cradle. All six finished at or beyond two retained turns. An earlier stroke of 0.12 had dropped the two shifts along the palm's second tangent after the pen was left on one pad. The current stroke is 0.06 and the unload is 0.16. The shift results are in `results/dex/shaft-roll-perturbations.json`.
+The same gait was repeated after six 1 mm pen shifts applied before the cradle. All six finished at or beyond two retained turns, with directedness between 0.83 and 0.91. An earlier stroke of 0.12 had dropped the two shifts along the palm's second tangent after the pen was left on one pad. The current stroke is 0.06 and the unload is 0.16. The shift results are in `results/dex/shaft-roll-perturbations.json`.
 
-This is rotation about the shaft. On the same nominal trial the strict heading audit returned −0.008 turns, with directedness 0.013. The heading did not spin. This is not the end-over-end heading change used by the Unitree Dex5s clips, and it is not a claim that the published ballistic bank is a spin.
+This is rotation about the shaft. On the same nominal trial the strict heading audit returned −0.009 turns, with directedness 0.021. The heading did not spin. This is not the end-over-end heading change used by the Unitree Dex5s clips, and it is not a claim that the published ballistic bank is a spin.
 
-The low-level command can also be written as a task-space impedance and inverted through the native position servo, \(u_i = q_i + \tau_i / k_i\). On the reset posture, an 8 mm index-tip step reduced the tracking error from 8.00 mm to 2.52 mm in 0.8 s, with an RMS error of 3.37 mm. The stall rule that deepens the little-finger unload lives in `src/hl_lab/dex/heuristic.py`. It did not fire on the six successful roll trials.
+The low-level command can also be written as a task-space impedance and inverted through the native position servo, \(u_i = q_i + \tau_i / k_i\). On the reset posture, an 8 mm index-tip step reduced the tracking error from 8.00 mm to 2.48 mm in 0.8 s, with an RMS error of 3.29 mm. The stall rule that deepens the little-finger unload lives in `src/hl_lab/dex/heuristic.py`. It did not fire on the six successful roll trials.
 
 ## Reproduce
 
@@ -44,5 +44,6 @@ The low-level command can also be written as a task-space impedance and inverted
 PYTHONPATH=src .venv/bin/python -m pytest tests/test_dex_measure.py tests/test_dex_plant.py tests/test_dex_roll.py tests/test_dex_control.py -q
 PYTHONPATH=src .venv/bin/python -c "from hl_lab.dex.verify import run_all; print(run_all().to_dict()['passed'])"
 PYTHONPATH=src .venv/bin/python -c "from hl_lab.dex.hand_audit import audit_hand; print(audit_hand()['passed'])"
+PYTHONPATH=src .venv/bin/python examples/dex_roll_eval.py --output runs/dex/roll
 PYTHONPATH=src .venv/bin/python examples/dex_roll_video.py --output runs/dex/roll/replay
 ```
