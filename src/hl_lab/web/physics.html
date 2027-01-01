@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3-D control lab</title>
+<style>
+  :root { font-family: Inter, system-ui, sans-serif; color: #17263b; background: #eef2f8; }
+  * { box-sizing: border-box; }
+  header { background: #15243b; color: #f8fbff; padding: 22px max(20px, calc((100vw - 1180px) / 2)); }
+  h1 { font-size: 1.25rem; margin: 0; }
+  main { max-width: 1180px; margin: 28px auto; padding: 0 20px; }
+  .layout { display: grid; grid-template-columns: 3.25fr 1fr; gap: 16px; }
+  figure, aside { margin: 0; min-width: 0; border: 1px solid #d6e0ed; border-radius: 13px; overflow: hidden; background: white; }
+  .view { aspect-ratio: 16 / 9; background: #192639; display: grid; place-items: center; color: #eef4fb; }
+  .view img { display: block; width: 100%; height: auto; }
+  .view img[hidden] { display: none; }
+  figcaption, aside { padding: 18px; }
+  figcaption { color: #374862; }
+  dt { color: #435570; font-size: .85rem; }
+  dd { margin: 2px 0 15px; color: #15243b; font-weight: 650; }
+  button { width: 100%; border: 0; border-radius: 8px; background: #186764; color: white; padding: 10px 12px; font-weight: 650; cursor: pointer; }
+  button:disabled { background: #e0e8f0; color: #455774; cursor: default; }
+  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
+</style>
+<header><h1 id="title">3-D control lab</h1></header>
+<main>
+  <div class="layout">
+    <figure>
+      <div class="view"><img id="scene" alt="MuJoCo experiment frame" hidden><span id="placeholder">Start the simulation to see the scene</span></div>
+      <figcaption id="case">Waiting for experiment</figcaption>
+    </figure>
+    <aside>
+      <button id="run" type="button">Run experiment</button>
+      <dl>
+        <dt>Status</dt><dd id="state" role="status">Ready</dd>
+        <dt>Controller phase</dt><dd id="phase">—</dd>
+        <dt>Simulated time</dt><dd id="time">—</dd>
+        <dt>Contacts</dt><dd id="contacts">—</dd>
+        <dt>Outcome</dt><dd id="outcome">—</dd>
+      </dl>
+    </aside>
+  </div>
+</main>
+<script>
+  const element = id => document.getElementById(id);
+  const names = { cloth: "Elastic sheet threading", acrobat: "Quadruped aerial recovery", pen: "Benchtop pen spin-and-catch fixture" };
+  let last = 0;
+  async function refresh() {
+    try {
+      const response = await fetch("/state");
+      const state = await response.json();
+      element("title").textContent = names[state.task] || "3-D control lab";
+      element("case").textContent = `${state.profile} · ${state.controller} · seed ${state.seed}`;
+      element("state").textContent = state.state;
+      element("phase").textContent = state.phase || "—";
+      element("time").textContent = state.time === undefined ? "—" : `${state.time.toFixed(2)} s`;
+      element("contacts").textContent = state.contacts ?? "—";
+      element("outcome").textContent = state.outcome || "—";
+      element("run").disabled = state.state === "running";
+      if (state.frame > last) {
+        last = state.frame;
+        element("scene").src = `/frame?n=${last}`;
+        element("scene").hidden = false;
+        element("placeholder").hidden = true;
+      }
+    } catch {
+      element("state").textContent = "Viewer disconnected";
+    } finally {
+      setTimeout(refresh, 85);
+    }
+  }
+  element("run").addEventListener("click", async () => {
+    element("run").disabled = true;
+    await fetch("/run", { method: "POST", headers: { "Content-Type": "application/json" } });
+  });
+  refresh();
+</script>
+</html>

@@ -1,0 +1,987 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={When a Motion Library Runs Out of Options},pdfauthor={Anonymous manuscript}}
+
+\title{When a Motion Library Runs Out of Options\\
+\large Full-hand timing and geometric transfer in MuJoCo}
+\author{Anonymous manuscript}
+\date{}
+
+\newcommand{\clip}{\operatorname{clip}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A dexterous hand needs a command every few milliseconds even when its control
+strategy needs revision. We evaluate a deterministic architecture that prepares
+motions offline, adjusts timing and geometry at reset, and switches control
+laws using contact evidence. We commission the unmodified ADROIT Pen, Door,
+Hammer and Relocate simulations. Separate timing for reach, lift, and strike
+raises tool-verified Hammer successes from zero to 16 of 20 on fresh resets,
+with 0.081 ms median preparation. Geometric alignment gives a single frozen
+Relocate motion 13 successes on 20 new resets. Calibrating PoMDAR grasp paths
+across five positions raises placements from 90 to 119 in 120 trials. Wrist
+translation raises DexJoCo successes from 109 to 152 in 220 trials. Changing
+from the box to the basket frame raises DexJoCo-X Pick Bucket successes from
+58 to 123 in 140 trials across seven hands. Remembering a cube's pre-occlusion
+location raises BiDex-100 successes from 18 to 40 of 40
+with the same grasp controller. A Pen guard detects release under force
+perturbations, and both controllers produce equal recovery counts. In 1,800 recorded DexJoCo2
+demonstrations, simulated sensor outages expose a trade-off. A guard that
+accounts for stale pads reduces false switches from 6,382 to 944 and misses
+315 additional reference transitions within a 200 ms matching window.
+\end{abstract}
+
+\section{Introduction}
+
+Suppose a hand is turning a pen and the pen begins to slip. At the next tick the
+controller can send a slightly different joint target, execute a different
+motion, or choose an action that buys time. These choices use different
+information. A small tracking error is evidence about how the current motion
+is going. A sudden loss of opposing contact changes which motions can work.
+Waiting for a new program to be written would let the physical state evolve
+throughout the wait.
+
+Programmatic heuristic learning motivates accumulating and revising software
+through repeated experiments \cite{weng}. In manipulation, the costs of those
+revisions depend on the timescale. An offline process prepares candidate motions.
+At reset, the controller chooses one motion. At each control tick it can make a
+bounded correction or select a recovery command. This organization lets us
+measure the quality of the experience set separately from the cost of a command. The tested code and motion
+catalog are fixed before evaluation. An agent-driven process for proposing
+future changes belongs at the offline boundary.
+
+We ask three empirical questions. Can the hand and its contacts be reproduced
+through the benchmark interface? How much reset-time search and retained
+experience does a useful first execution require? When contact changes
+unexpectedly, can a detector recognize the change early enough for its recovery
+actions to matter? We study all four ADROIT tasks at reset and examine causal
+force interventions on Pen. We then test whether reset-coordinate alignment
+carries over to different hands and tasks in PoMDAR and DexJoCo. Prior work
+established ADROIT as a test for
+learning dexterous policies from demonstrations \cite{dapg}. Our experiments
+study timing and failure modes of a deterministic library under the released
+state-based interfaces.
+
+Reference-frame transfer draws on task-parameterized movement learning
+\cite{calinon}. The separation between a continuously updated motion and
+guards that switch its control law follows the logic of hybrid systems
+\cite{henzinger}. Our empirical contribution is to measure full-hand skill
+failure and transfer under time, contact, and coverage constraints in a
+single experimental stack.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.72\linewidth]{figures/adroit-pen.png}
+  \caption{The commissioned ADROIT Pen scene rendered by MuJoCo. The five
+  articulated digits, palm and wrist use the released meshes. The blue object
+  is the pen and the green object displays the target orientation. Figure
+  rendered from the benchmark model \cite{farama}.}
+  \label{fig:adroit}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.48\linewidth]{figures/adroit-hammer.png}\hfill
+  \includegraphics[width=0.48\linewidth]{figures/pomdar-wheel.png}
+  \caption{Two scored executions on the released models. The left frame
+  shows the ADROIT Hammer trial at its first native goal tick on seed
+  6702. The right frame shows the ORCA hand after placing the wheel on
+  the tabletop on PoMDAR seed 7401.}
+  \label{fig:trial-pair}
+\end{figure}
+
+\section{Simulation and commissioning}
+
+We use Gymnasium-Robotics 1.4.3 and MuJoCo 4.2.0. Every ADROIT task loads its
+original released MJCF and assets through the v2 Gymnasium wrapper
+\cite{farama,mujoco}. The full hand has 24 named hinge coordinates, including
+two wrist joints, 11 mesh assets, 44 tendons and 21 hand touch zones. Hammer
+adds a nail touch zone. Pen, Door, Hammer and Relocate have 30, 30, 33 and
+36 generalized position coordinates respectively, with 24, 28, 26 and
+30 controls. The physics step is 2 ms and a normalized command is held for
+five steps. The benchmark limits a run to 200 commands, or 2 s of simulation.
+Figure~\ref{fig:adroit} shows the Pen model at reset.
+
+We check the SHA-256 digests of the XML include closure, meshes and textures.
+For each scene we compare fingertip site Jacobians with central finite
+differences, check the positive-definite mass matrix and its kinetic energy,
+and compare finite differences of actuator force with the wrapper's installed
+gains. For four reset seeds and 64 commands per seed, we reproduce the wrapper
+command mapping in a separate native state and compare coordinates, velocities
+and sensors after each step. The comparison returns zero difference on the
+tested paths.
+
+Contact commissioning uses geometry from the original Pen scene. Each of the
+five distal fingers begins with a separating gap and contacts the pen under a
+prescribed relative velocity. We check positive solved normal force, admissible
+friction force and the corresponding touch reading. We repeat each 24 ms
+impact at 2, 1 and 0.5 ms. The largest difference in final pen position between
+the nominal and finest steps is 0.169 mm, rounded up. In free fall, the benchmark
+pen's translational joints have virtual armature and friction. A semi-implicit
+gravity calculation including those terms matches the stock drop. An isolated
+copy with those terms removed checks the textbook limit. These tests establish
+the stated numerical properties of the stock rigid-body and contact models.
+Calibration against a measured hand, skin compliance and tactile electronics
+would require additional evidence.
+
+\section{Motion selection and retuning}
+
+Let $o_t$ denote the state observation at command tick $t$. A candidate motion
+$c=(d,b)$ takes actions from demonstration $d$ at time scale $b$. On the
+200-command horizon, its action is the recorded command at
+$\min(\lfloor bt\rfloor,T_d-1)$, with $b\in\{1,1.35,1.7,2.2\}$.
+We use 20 trajectories per task, which gives 80 candidates. Given the exact
+benchmark reset configuration, an independent simulation instance evaluates
+each candidate. The chosen motion maximizes the number of per-step goal
+indicators, breaking ties with the dense return. One selected sequence is
+then executed on the evaluation instance. That is the unit of one-shot
+execution in this study. The search uses the exact reset and dynamics available
+to the simulator and its simulation cost is included in startup latency.
+
+We compress the catalog by greedy calibration coverage. Let $h(c,s)$ be the
+number of successful ticks of candidate $c$ on calibration reset $s$,
+$H=200$, and $r(c,s)\in[0,1)$ be its within-reset normalized rank by return.
+For a library $A$ we score
+\begin{equation}
+ V(A)=\sum_s\max_{c\in A}
+ \left[2\,\mathbf 1\{h(c,s)\geq20\}+h(c,s)/H+0.05\,r(c,s)\right].
+\end{equation}
+We retain eight candidates by adding the largest marginal contributor at each
+round. The goal count dominates the return rank, whose weight gives an order
+among motions with the same count. This objective preserves coverage of observed
+resets. Its extension to a previously unseen reset depends on how the covered
+regions line up with the new condition.
+
+\paragraph{Phase-specific timing for Hammer.}
+A global resampling factor gives the whole demonstration one clock. We divide
+the recorded motion at the first lift above 75 mm, the first 20 mm of nail
+advance, and the end of the effective strike. A candidate specifies three
+integer command durations and linearly maps each duration onto its recorded
+phase. We retain the command at the endpoint once the time map reaches it.
+A damped kinematic inverse maps board height change into incremental arm and
+wrist angles during the lift and strike. This update assumes a locally fixed
+tool pose relative to the palm. The two forearm drives and two wrist drives
+receive the correction through their installed actuator scales. The
+finger commands come from the same demonstration for every timing recipe.
+
+\paragraph{Geometric parameters for Relocate.}
+A stored grasp also has a location. Let $x_d$ and $g_d$ be the initial object
+and target positions in a demonstration, and let $x$ and $g$ be their new
+positions. The translated candidate follows a displacement
+\[
+ \delta x_t=(1-s_t)(x-x_d)+s_t(g-g_d),
+\]
+where $s_t$ is the clamped progress of the demonstration object along
+$g_d-x_d$. The blend begins at 24\% of that projection and reaches one at
+83\%. The three forearm slide channels receive the displacement through the
+inverse translational Jacobian of the palm and the installed linear actuator
+scales. Wrist and finger motions are taken directly from the candidate.
+The target-parametrized motion can now move to a new start and finish using
+the same grasp sequence.
+
+During execution, the fast continuous correction adjusts a command by the
+signed joint error relative to the predicted trajectory. With planned command
+$u^0_t$, predicted joint coordinates $\hat q_t$, observed joint coordinates
+$q_t$, and per-drive half-ranges $a_i$, we apply
+\begin{equation}
+ u_t = \clip_{[-1,1]}\left(u^0_t + 0.34\,
+       \clip_{[-0.18,0.18]}\left((\hat q_t - q_t)/a\right)\right).
+\end{equation}
+Division and clipping are componentwise. This changes target parameters inside
+the chosen motion. The feedback gain is fixed in the reported Pen
+interventions.
+
+\paragraph{A discrete recovery branch.}
+Let $k_t$ count distinct digits contacting the pen and let $\hat k_t$ be the
+nominal count. The controller changes branch after two consecutive observations
+with $\hat k_t\geq 2$, $k_t=0$ and pen position error greater than 12 mm,
+provided the pen height is above 0.10 m. It tries five commands drawn from the
+current motion, a nearby demonstration and a mixture. For each command the
+simulator starts from a copy of the current state and forecasts 20 ms with
+zero external force. Its decision score combines predicted finger contacts,
+pen height, position error, orientation and vertical velocity. The controller
+returns to tracking after two or more digits have maintained contact for three
+observations, or leaves recovery when the pen falls below 0.075 m. This guard
+uses privileged native contact pairs and a native state copy.
+
+\section{Evaluation protocol}
+
+The source is the pinned public Minari ADROIT Human data, recorded with the
+v1 environment interfaces \cite{minari}. Each task has 25 demonstrations.
+We omit identifiers congruent to four modulo five from the control catalog
+and memory. We use reset seeds 5101--5106 for all nominal calibration and
+6101--6120 for nominal testing. Paired methods share each evaluation reset.
+The principal study outcome is at least 20 ticks for which the native
+environment reports its per-step goal. Goal streaks, final success, return
+and latency are also recorded. The 20-tick aggregation is an explicitly
+defined study outcome. All methods in a table obey the same native horizon.
+
+\paragraph{Demonstration transfer.}
+We first restore the recorded v1 reset and replay all 25 action sequences per
+task in v2. Initial state observations match the original data to numerical
+roundoff. By tick 200, the study criterion is met in 17 Pen, 3 Door, zero
+Hammer and 1 Relocate demonstration replay. Replaying the full recorded
+length gives 17, 6, 8 and 25 respectively. This difference motivates treating
+the evaluation horizon as part of the experimental condition.
+
+\paragraph{Observation-only baselines.}
+Neutral issues a zero normalized command. Scheduled selects a full recorded
+sequence at reset by distance in standardized observation coordinates.
+Feedback retrieves the nearest state frames at each tick, weights their
+commands and optionally corrects joints. Phase retrieval partitions the
+same frame bank with task-specific geometric predicates and uses persistence
+before changing regions. Calibration chooses each eligible recipe before
+held-out evaluation. The same-model catalog uses additional simulator access
+and serves as a separate baseline for the value of motion selection.
+
+\paragraph{External forces.}
+We compare the scheduled catalog motion, bounded tracking and contact-aware
+tracking on fresh seeds 6401--6420 under five conditions. Pilot seed blocks
+6201--6220 and 6301--6320 informed the force directions. The full conditions
+are no added force, a gradual downward load up to half of the pen's weight,
+a 4.5 N lateral pulse, and upward pulses of 12 N and 20 N. Pulses are constant
+for five ticks starting at tick index 75 and then stop. For upward and
+lateral pulses we measure 20 successful ticks after force removal. For the
+gradual load this counting window starts at the end of the load ramp
+(tick index 90), and for nominal trials it starts at tick index 80.
+Each table cell contains 20 paired resets. No test force acts during candidate
+selection.
+
+\paragraph{Relocate geometry.}
+We compare original and aligned motions on the same 20 new official resets
+(6501--6520). Each method searches all 80 candidates with identical selection
+rules and a 200-tick horizon. Only the aligned library encodes new object and
+target positions in the three base-slide commands. In a second comparison,
+each method selects a single fixed motion on the six original calibration
+resets. The selection maximizes qualifying resets, then total goal ticks,
+then dense return. On new resets 6601--6620 the aligned method constructs
+new commands using the single template and the current geometry. No control
+candidate is rolled out in simulation during test preparation.
+
+\paragraph{Hammer timing.}
+We form 2,655 distinct timing and height-alignment candidates from the
+training episodes and evaluate them on the six calibration resets. We retain
+twelve timings, including the best at each calibration board height, by
+greedy coverage. Each method gets one execution on each fresh reset
+(6701--6720). The nearest-height policy chooses a timing without a test-time
+rollout. Its uniform comparator uses the same source, endpoints, total
+duration, and height correction. The search policy predicts all twelve
+candidates from the stock reset state. In a separate replay at the native
+2 ms resolution, we verify that the head contacts the nail and check for
+direct contact between the hand and the nail. This audit is outside the
+timed policy execution.
+
+\section{Results}
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lrrrrrr}
+\toprule
+Task & Neutral & Scheduled & Feedback & Phase & Catalog 80 & Catalog 8 \\
+\midrule
+Pen      & 0 & 9 & 9 & 5 & 17 & 9 \\
+Door     & 0 & 1 & 0 & 1 & 17 & 10 \\
+Hammer   & 0 & 0 & 0 & 0 & 0 & 0 \\
+Relocate & 0 & 0 & 0 & 0 & 2 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Number of nominal trials with at least 20 goal ticks, out of 20 per
+cell. The first four methods use the observation interface. Both catalog
+sizes use the same-model reset search.}
+\label{tab:nominal}
+\end{table}
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Startup time (ms)} & \multicolumn{2}{c}{Per-trial step p99 ($\mu$s)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Task & Catalog 80 & Catalog 8 & Catalog 80 & Catalog 8 \\
+\midrule
+Pen      & 3513 & 385 & 269 & 312 \\
+Door     & 1850 & 210 & 330 & 349 \\
+Hammer   & 5528 & 559 & 571 & 587 \\
+Relocate & 2209 & 253 & 412 & 373 \\
+\bottomrule
+\end{tabular}
+\caption{Medians over 20 trials on arm64 macOS with Python 3.12. Startup
+includes all candidate simulations for the given reset. The step interval
+includes applying the selected command and the environment step. It excludes
+rendering and desktop scheduling delays outside that interval.}
+\label{tab:latency}
+\end{table}
+
+Table~\ref{tab:nominal} shows where a change of motion matters. With the
+original resets, scheduling the nearest human motion gives nine Pen
+successes and one Door success. Searching actual dynamics gives 17 for
+each. The two catalog sizes choose the same kind of command sequence.
+Their performance gap reflects which motions are available to choose.
+Both exact-model executions reproduce their predictions at every
+measurement on these seeds. Thus the remaining failures expose limitations
+of the searched motion families even with a matching simulator.
+
+Table~\ref{tab:latency} separates startup and online costs. On Pen the compact
+library is about nine times faster to search. The full catalog meets the Pen
+criterion on eight additional resets and the Door criterion on seven
+additional resets. The Hammer result shows why a cheap tick is insufficient
+when the available motions fail to establish the required contact sequence in
+time. The Relocate result shows a smaller gain from restoring access to all
+motions. Across all tasks the timed execution of the chosen sequences produced
+zero 10 ms overruns in these runs.
+
+All eight discordant Pen pairs favor the full catalog, as do all seven
+discordant Door pairs. The corresponding unadjusted exact two-sided paired
+$p$-values are 0.0078 and 0.0156. A Wilson interval for either full-catalog
+success proportion of $17/20$ is $[0.64,0.95]$ at 95\% confidence.
+
+On the separate Relocate geometry cohort, the original catalog meets the
+criterion zero times. The aligned catalog meets it on all 20 resets. The
+search and demonstration budget are the same. This result isolates a useful
+kind of generalization within the original dynamics: a parameterization that
+preserves a contact-rich motion and moves it into a new task frame.
+
+The frozen-motion comparison yields 13 of 20 for geometric alignment and zero
+for the plain replay, with no overruns in either mode. Median alignment
+preparation is 0.104 ms after reset, and median per-trial execution p99 is
+0.267 ms. This trial removes the per-reset model search. It still assumes
+the hand kinematics and accurate object and target positions.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Hammer timing & Tool-verified goals & Preparation (ms) & Step p99 ($\mu$s) \\
+\midrule
+Uniform, nearest height & 0/20 & 0.078 & 977 \\
+Phase-specific, nearest height & 16/20 & 0.081 & 973 \\
+Phase-specific, 12-rollout search & 17/20 & 274.173 & 914 \\
+\bottomrule
+\end{tabular}
+\caption{Hammer on fresh v2 resets. Each goal count requires at least 20
+native goal ticks, contact between the hammer head and nail, and zero direct
+hand-to-nail contact. Timing columns are medians over runs.}
+\label{tab:hammer-timing}
+\end{table}
+
+Table~\ref{tab:hammer-timing} closes a gap in the uniformly resampled
+catalog. Separately timing the reach, lift, and strike succeeds on 16 of
+20 resets even when the timing is selected by board height alone.
+An independent contact replay matches the native score on all 60 runs.
+The three misses of the twelve-candidate method drive the nail between
+68 and 79 mm. They miss the depth threshold after making tool contact.
+All 60 executions meet the 10 ms tick interval. The left frame in
+Figure~\ref{fig:trial-pair} shows a qualifying strike.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lrrrrr}
+\toprule
+Condition & Plan & Tracking & Contact & No contact & Guard switched \\
+\midrule
+Nominal & 6 & 6 & 6 & 0 & 0 \\
+Gradual load & 6 & 6 & 6 & 0 & 0 \\
+Lateral pulse & 6 & 6 & 6 & 3 & 0 \\
+Moderate lift & 4 & 4 & 4 & 17 & 11 \\
+Strong lift & 2 & 1 & 1 & 17 & 11 \\
+\bottomrule
+\end{tabular}
+\caption{Pen force interventions, out of 20 resets per cell. The first
+three columns count trials with 20 goal ticks after the specified event
+boundary. The last two count contact-aware trials with unexpected no-contact
+ticks when at least two digits were predicted to touch, or with a recovery
+mode switch.}
+\label{tab:shifts}
+\end{table}
+
+Table~\ref{tab:shifts} separates detection from task recovery. Gradual load
+produces no switches. The lateral pulse sometimes removes contact transiently
+and the guard remains in tracking. Each upward pulse causes unexpected
+no-contact ticks on 17 resets and triggers the guard on 11. Contact-aware
+tracking and ordinary tracking reach the criterion on the same number of
+resets at every tested force level. The triggered branch takes a median
+per-trial step p99 of about 1.1 ms on the two lift conditions. The upward
+force can move the object past the range where a nearby recorded action can
+re-establish support. This is a failure of available recovery motions, which
+persists even when detection and command selection finish before another
+benchmark tick. All 60,000 timed command steps in this intervention study
+fit in the 10 ms interval on the measured host.
+
+\section{Evidence across simulators}
+
+\subsection{PoMDAR grasp and place}
+
+PoMDAR provides a six-fixture grasping subset with an articulated ORCA hand
+\cite{pomdar}. We drive its 16 native finger actuators and prescribe wrist
+poses through the released mocap weld. A motion approaches the object,
+closes, lifts, rotates the wrist by 0.65 rad and translates it by 0.21 m.
+The controller then lowers the wrist until the object touches both the hand
+and the table for five physics steps. It opens the hand and retreats. A
+placement requires a minimum 50 mm carry height, at least 150 mm of forward
+relocation, final table support without hand contact, and a low terminal speed.
+The rubric distinguishes a lift from a completed placement. We report
+placements and simulation time. PoMDAR's normalized throughput also
+requires timing data from human operators, which this study does not collect.
+
+For each fixture we generate the same set of 600 candidate wrist and finger
+recipes for both calibration protocols. We rank candidates by their predicted
+carry and evaluate the retained candidates through placement. The first
+protocol calibrates at the stock reset. After the first test, we freeze a
+second release calibrated at the stock reset and at four positions offset
+by $\pm29$ mm on each horizontal axis. We exclude unstable candidates from
+selection. Eleven of the 18,000 reach-and-carry forecasts in the second
+calibration fail the numerical filter. The six selected recipes complete
+placement at every calibration position.
+
+During evaluation, each trial begins with the fixture and its object
+translated together by up to 40 mm along either horizontal axis. The control
+program either uses the original frame or shifts the wrist path to the measured
+initial object center. Each trial executes the frozen recipe once. On the
+first 20 shifts per fixture, seeds 7401--7420, alignment raises placements
+from 12 to 84 out of 120. On fresh seeds 7501--7520 we evaluate both releases
+on the same shifts. Table~\ref{tab:pomdar} reports 29 additional placements
+and zero lost placements from multi-position calibration among the aligned
+pairs. The largest gains occur on the disk and medium cylinder. Median
+preparation for the multi-position aligned policy is 2.69 ms across the
+120 trials. No evaluation trial emits an engine warning. The right frame in
+Figure~\ref{fig:trial-pair} shows a completed wheel placement.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{One calibration position} & \multicolumn{2}{c}{Five calibration positions} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Fixture & Fixed & Aligned & Fixed & Aligned \\
+\midrule
+Wheel & 0 & 20 & 0 & 20 \\
+Sphere & 0 & 19 & 0 & 19 \\
+Disk & 0 & 3 & 3 & 20 \\
+Small cylinder & 2 & 20 & 2 & 20 \\
+Medium cylinder & 5 & 8 & 2 & 20 \\
+Large cylinder & 4 & 20 & 4 & 20 \\
+\midrule
+Total & 11 & 90 & 11 & 119 \\
+\bottomrule
+\end{tabular}
+\caption{Completed placements in released PoMDAR scenes on the fresh
+shift cohort. Each fixture contributes 20 matched trials per column.}
+\label{tab:pomdar}
+\end{table}
+
+\subsection{DexJoCo demonstration transfer}
+
+We use the public DexJoCo v1.1 \texttt{rand\_obj} action traces and reset
+records in the release's MuJoCo 3.4.0 runtime \cite{dexjoco}. For each seeded
+scene we select the same closest motion in reset-landmark coordinates for
+all methods. The library excludes demonstrations whose identifiers are
+four modulo five. A diagnostic replays 12 representative source motions
+per task from their recorded resets. The test evaluates native success
+on fresh seeds 7301--7320 and stops at success or the earlier of the native
+cap and the recording length plus 60 hold commands.
+
+The fixed baseline uses the selected motion unchanged. The translation
+method shifts each absolute wrist target by the weighted displacement of
+nearby landmarks. For source wrist position $p_t$ and source landmark
+position $x_i$, the weight is proportional to
+$\exp[-\lVert p_t-x_i\rVert^2/(2\sigma^2)]$ with $\sigma=0.12$ m and
+the weights sum to one. The rigid method blends the wrist locations mapped
+by each landmark's rigid transform. It applies the same weights to the
+rotation vectors of those transforms to form a wrist orientation update.
+Finger commands come directly from the selected motion in all cases. The
+methods use exact simulator object and target landmarks at reset. No policy
+uses camera input or predicts a test trajectory in the engine.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+DexJoCo task & Fixed & Translation & Rigid \\
+\midrule
+Click mouse & 13 & 18 & 14 \\
+Pick bucket & 10 & 15 & 15 \\
+Hammer nail & 10 & 12 & 11 \\
+Water plant & 17 & 19 & 19 \\
+Fold glasses & 6 & 7 & 10 \\
+Pinch tongs & 8 & 12 & 10 \\
+Bimanual assembly & 0 & 0 & 0 \\
+Bimanual photograph & 5 & 18 & 18 \\
+Bimanual Hanoi & 13 & 15 & 17 \\
+Bimanual microwave cook & 15 & 17 & 12 \\
+Bimanual unlock iPad & 12 & 19 & 19 \\
+\midrule
+Total & 109 & 152 & 145 \\
+\bottomrule
+\end{tabular}
+\caption{Native DexJoCo success on 20 matched resets per task and method.
+Each candidate comes from the same selected source motion on a given reset.}
+\label{tab:dexjoco}
+\end{table}
+
+Across all tasks, 125 of 132 replays succeed at the recorded initial states.
+Table~\ref{tab:dexjoco} shows that translation produces the largest total
+gain on fresh resets. Median preparation across tasks takes 0.63 ms for
+translation and 1.13 ms for rigid alignment. Rigid alignment gives the
+highest counts on Fold Glasses and Bimanual Hanoi, and yields fewer
+successes than fixed replay on Bimanual Microwave Cook. Bimanual Assembly
+remains unsuccessful across all fresh resets, despite ten successes among
+the twelve replays from its recorded states. These outcomes identify
+contact sequences for which wrist alignment alone leaves a gap.
+
+\subsection{BiDex-100 and information retained across a phase}
+
+The BiDex-100 Memory task asks the robot to press a button exactly three
+times and lift only the cover over a red cube among three colored cubes
+\cite{bidex}. The simulator permutes cube identities among the slots at
+reset and places identical covers over the cubes on the first press.
+The policy records the red cube's initial horizontal center. Its right hand
+presses the button and uses the native button counter to retract after each
+press. After occlusion, the controller uses only cover positions for target
+selection and chooses the cover nearest the remembered center. The baseline
+chooses the center slot. Both methods use the same stock dual Franka arms,
+Sharpa hand models, and position drives. Both receive privileged simulator
+landmarks and button feedback.
+
+The lift uses a frozen thumb--middle-finger pinch chosen during development.
+For each target the controller places that pinch in the cover's frame, checks
+kinematic reachability, and selects a wrist pose. It closes the hand, lifts
+the cover, and carries it clear of the original slot. We require the native
+episode scorer to award 100 and an independent check that the cover rises
+at least 50 mm while in solved contact with the lifting hand. All trials
+start in independently initialized simulation instances. For each seed, the
+two methods produce identical reset landmarks and button traces before
+cover selection. Figure~\ref{fig:bidex-memory} shows the scene at reset
+and the remembered-target execution at its first successful tick.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.48\linewidth]{figures/bidex-reset.png}\hfill
+  \includegraphics[width=0.48\linewidth]{figures/bidex-lift.png}
+  \caption{The native BiDex-100 Memory scene at reset (left) and when the
+  hand has uncovered the designated cube (right). In this seeded trial the
+  target is at the edge of the row, and the other two covers stay in place.}
+  \label{fig:bidex-memory}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+BiDex-100 layout & Middle cover & Remembered cover & Paired trials \\
+\midrule
+Released base & 9 & 20 & 20 \\
+Released shifted layout & 9 & 20 & 20 \\
+\bottomrule
+\end{tabular}
+\caption{BiDex-100 native score of 100 and a verified contact-supported
+lift on held-out resets. Both controllers execute a contact-supported
+lift on all 80 runs.}
+\label{tab:bidex-memory}
+\end{table}
+
+We test seeds 8201--8220 on the base layout and 8301--8320 on the release's
+baked layout variant. The latter shifts the cube formation by an additional
+30.1 mm along the slot axis. The trials leave cameras off and use custom
+seeds. The full official out-of-domain protocol includes further scene
+randomization. Table~\ref{tab:bidex-memory} shows that recording one
+location is sufficient for all 40 remembered-cover trials. After the button
+sequence, median pose preparation is 2.12 ms in the base layout and 2.08 ms
+in the shifted layout. The baseline lifts a cover on all 40 of its trials,
+including the 22 in which it uncovers the wrong cube. Here the control
+program can execute the same class of actions in either branch. The missing
+variable is an association established at an earlier phase.
+
+\subsection{DexJoCo2 and incomplete tactile evidence}
+
+A controller can lose the evidence for a grasp before the hand loses its
+grasp. We examine that distinction using all 1,800 public DexJoCo2 LeRobot
+demonstrations across 18 tasks and their 1,007,736 recorded frames
+\cite{dexjoco2}. The files contain force and torque on five pads per hand,
+freshness flags, and synchronized tactile and contact times. The released
+wrench, action, and dataset tests pass on a CPU. Our experiment uses the
+recorded force streams and applies counterfactual sensing faults offline.
+
+We define a loaded mode as at least two pad force magnitudes at or above
+0.5 N on one hand. A reference switch begins at the first of three
+consecutive recorded samples that establish a new mode. Given incomplete
+observations, the number of certainly loaded pads is a lower bound and
+adding all unknown pads gives an upper bound. A freshness-aware guard
+switches after three consecutive observations certify a new mode. In
+ambiguous intervals it keeps the previous mode. Its comparison uses the
+same three-sample dwell and includes every reported force, even a missing
+report encoded as zero. An instantaneous threshold gives an additional
+baseline. These labels specify a sustained load pattern, with no claim
+about the underlying grasp stability or task outcome.
+
+The perturbations add zero-mean noise with 0.08 N standard deviation, sparse
+one-sample 0.8 N spikes on two pads, and outages of four to nine samples on
+random subsets of two to five pads. Every method receives the same seeded
+perturbations. We match predicted and reference switches one-to-one in the
+same direction within six samples, or 200 ms. Table~\ref{tab:tactile-gate}
+reports unmatched predictions and references. With noise and outages, the
+freshness check reduces unmatched predictions by 85\% relative to ordinary
+persistence. It increases unmatched references from 990 to 1,305. The
+median delay among matched switches is two samples for both methods.
+Figure~\ref{fig:tactile-gate} illustrates both effects. The availability
+of a replacement action during ambiguous intervals is a separate control question.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Three-sample persistence} & \multicolumn{2}{c}{Freshness-aware persistence} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Condition & False & Missed & False & Missed \\
+\midrule
+Recorded & 13 & 0 & 0 & 0 \\
+Noise and spikes & 598 & 555 & 583 & 555 \\
+Noise, spikes, and outages & 6382 & 990 & 944 & 1305 \\
+\bottomrule
+\end{tabular}
+\caption{Unmatched predicted switches (false) and recorded reference
+switches (missed) out of 9,110 reference transitions per condition.}
+\label{tab:tactile-gate}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/dexjoco2-tactile.pdf}
+  \caption{Two right-hand windows from DexJoCo2 pipette-transfer recordings.
+  Dashed lines mark the 0.5 N threshold and shaded intervals mark ambiguous
+  evidence after simulated dropouts. In the lower traces, high indicates
+  the loaded mode. Missing reports leave the force curves blank.}
+  \label{fig:tactile-gate}
+\end{figure}
+
+\subsection{LabDex and experience that shares a source}
+
+LabDex publishes atomic recordings and longer coordinated tasks
+\cite{labdex}. We take 48 clips of placing a flask on a heater and 48
+clips of turning on the heater as possible source motions. Two test
+cohorts of 48 compositional clips each execute both skills. They have
+disjoint episode identifiers and share zero exact, nonconstant windows
+of ten consecutive command vectors with one another. We filter source
+clips against each test cohort before preparing the motion library. The
+first test cohort contains all the commands of 48 of the 96 atomic source
+clips as exact contiguous subsequences. The fresh cohort contains 27.
+We exclude those source clips in their corresponding comparisons.
+
+At each observation in the test record, we predict the recorded joint
+target 250 ms ahead. Both retrieval methods use the same normalized joint,
+velocity and torque features and the eight closest source frames. One
+retrieves from a pooled library. The phase-specific method begins with
+the placement library and switches to the activation library when the observed
+state matches the end of placement and is close to an activation state for
+three samples. A relative variant adds a bounded correction for displacement
+between the observed and retrieved joint positions. All predictions use
+the recorded state at query time, so the outputs are action forecasts.
+
+After examining the first cohort, we add local extrapolation from the last
+four measured joint increments. One version uses the 250 ms prediction
+horizon as its lead time. Another fits a lead per joint to the filtered
+atomic records. On the disjoint cohort, local extrapolation has median
+per-trial arm and finger errors of 0.0114 and 0.0561 rad. The fitted leads
+yield 0.0115 and 0.0562 rad. Holding the current joints yields 0.0215 and
+0.0606 rad. Pooled relative retrieval yields 0.0416 and 0.0704 rad. The
+phase-specific relative version yields 0.0553 and 0.1275 rad. In this
+composition, observed local motion predicts operator commands better than
+the available phase-specific memories. The overlap check illustrates why
+experience archives need source-trajectory provenance in addition to skill labels.
+
+\subsection{Action-contract checks}
+
+Before transfer tests we check finite states and supported action bindings.
+All 17 PoMDAR fixture files compile with the released ORCA hand. All 11
+DexJoCo tasks accept a 64-command hold. All 42 DexJoCo-X cells accept a
+native hold step with camera observations disabled. Thirty-eight pass the
+Linux run. Four LinkerHand cells pass on macOS after binding the numerical
+controller's fused multiply-add to the system library and matching the
+released scalar fingerprint \cite{dexjocox}.
+
+We also try transferring legacy DexJoCo actions to the seven hands of
+DexJoCo-X. We use the released function-aligned finger slots and the receiving
+hand's home values in unmatched slots. A wrist controller tracks the old
+absolute path through the receiving arm's bounded 20 Hz pose deltas. We test
+Hammer Nail and Pick Bucket on three official scene seeds per hand with
+privileged reset landmarks and one native command per control tick. The
+fixed method succeeds on zero of 42 attempts. Translation succeeds on one
+of 42, for Pick Bucket with XHand. The benchmark's formal policy protocol
+uses longer action chunks, camera observations, and 150 episodes per cell.
+This small port diagnoses the limits of reusing the older motion library
+across action contracts and hands.
+
+\subsection{A new reference frame for the basket}
+\label{sec:dexjocox-bucket}
+
+Pick Bucket asks the same hand to solve two geometric problems. First it
+grasps a box whose pose changes on every reset. Later it must grasp the
+handle of a basket whose pose changes independently. The same source finger
+commands can serve both grasps, while the geometry used to place the wrist
+must change between them.
+
+We authenticate the native DexJoCo-X release by verifying the manifests,
+contracts, and numeric arrays for all 2,100 training episodes. The arrays
+retain the saved float64 actuator targets. We then replay two released
+episodes per hand and task in the stock simulator. Across the 84 episodes,
+the native goal fires 73 times, including eight early terminations. A
+strict pass also requires playing every saved action and matching the
+recorded pre-action wrist pose and hand state within a maximum absolute
+entry error of $2\times10^{-5}$. Twenty-seven episodes satisfy this
+criterion. The Apple Silicon runtime matches the published scalar
+controller fingerprint and differs from the Linux reference in MuJoCo and
+NumPy binary hashes and the BLAS fingerprint \cite{dexjocox}.
+
+For Pick Bucket we replay eight evenly spaced training episodes per hand
+and keep the 38 successful motions that show the box rising before it
+enters the basket. On each test reset all methods select the same native
+motion using the two object poses. Fixed replay applies the saved deltas.
+Box-frame tracking registers the trajectory to the new box pose. The
+two-frame method uses the benchmark's geometric prior and smoothly
+registers the later trajectory to the new basket pose. The source's observed
+box lift starts the transition, which ends within 35 ticks and by the first
+recorded entry into the basket. Both registered methods update wrist
+tracking from the current observation and retain all native finger targets.
+We use the published 30-action chunk with eight executed actions, a 50 ms
+command period, and a 2 ms MuJoCo step. Twenty published test seeds per hand
+are held out from calibration. The budget is the selected motion plus 80
+ticks, capped at the stock limit.
+
+\begin{table}[t]
+  \centering
+  \begin{tabular}{lrrrr}
+    \toprule
+    Hand & Bank size & Fixed & Box frame & Two frames \\
+    \midrule
+    Allegro & 6 & 8 & 14 & 17 \\
+    Inspire & 8 & 14 & 9 & 20 \\
+    LEAP & 6 & 15 & 9 & 20 \\
+    LinkerHand L20 & 7 & 7 & 7 & 14 \\
+    Sharpa Wave & 4 & 5 & 3 & 19 \\
+    Wuji & 1 & 2 & 3 & 13 \\
+    XHand & 6 & 7 & 8 & 20 \\
+    \midrule
+    Total & 38 & 58 & 53 & 123 \\
+    \bottomrule
+  \end{tabular}
+  \caption{DexJoCo-X Pick Bucket, with 20 matched test resets per hand.
+    Each entry counts successful episodes under the stock goal, which
+    requires the payload inside the basket and every bottom reference at
+    least 150 mm above reset.}
+  \label{tab:dexjocox-bucket}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.86\linewidth]{figures/dexjocox-bucket.png}
+  \caption{Native Allegro Pick Bucket at scene seed 10004052. Both
+    controllers grasp and lift the basket. The box falls outside the basket
+    under fixed replay. The registered motion deposits it and raises the
+    loaded basket, with a minimum bottom clearance of 165 mm.}
+  \label{fig:dexjocox-bucket}
+\end{figure}
+
+The two-frame method succeeds on 123 of 140 resets, including 68 where
+fixed replay fails. Fixed replay wins three of their paired comparisons.
+The net gain is 46.4 percentage points, with a 95\% bootstrap interval of
+36.4 to 56.4 points from resampling the 20 seed indices across hands
+(Table~\ref{tab:dexjocox-bucket}). Box-frame tracking lifts every box and
+supports 136 in the basket, yet finishes only 53 trials. After changing
+frames, 138 episodes attain five consecutive ticks of basket-bottom
+support and wrist clearance. Fifteen of the 17 two-frame failures still
+reach that state. They leave the loaded lift as the next bottleneck.
+One matched reset shows the change directly (Figure~\ref{fig:dexjocox-bucket}).
+
+Selection and validated template loading take a median 10.7 ms. For the
+two-frame controller the median per-episode 99th-percentile chunk time is
+0.65 ms, measured after observation and before simulation. These paired
+trials use simulator pose estimates at reset and a same-hand bank. They
+measure layout transfer within Pick Bucket. The formal policy evaluation
+uses camera observations and the published 150-episode schedule per cell.
+
+\subsection{The simulator clock and the collector clock}
+
+A nominal sampling rate can describe the simulator clock. We checked the
+wall clock using HandsOn's released Newton/Wuji2 recordings
+\cite{handson}. We authenticate the first shard of three tasks, with 50
+episodes each for peg insertion, moving and clicking a mouse, and cube
+orientation. Across 40,039 transitions and 189,086 recorded physics substeps,
+the checked wrist, joint, and object state arrays agree exactly where
+adjacent records meet. Each final substep state also matches its transition's
+post-action state. The recorder assigns five substeps per command in peg
+insertion and four in the other two tasks. In all three shards, every
+substep time tag within a command equals its control-start time.
+
+The simulator clock advances by $1/30$ s each command. Median recorded
+wall-clock rates are 21.79 Hz for peg insertion, 18.27 Hz for mouse click,
+and 19.27 Hz for cube orientation, using each episode's measured mean
+rate as one observation. All 39,889 recorded wall-clock intervals exceed
+the 33.3 ms nominal period. These offline measurements describe collection
+cadence in the three shards. They show why an experience archive needs
+both clock domains to support claims about deployment latency.
+
+\subsection{An image-domain diagnostic}
+
+HandEdit offers a separate diagnostic for the observation side of the
+problem \cite{handedit}. On 18 released Hand preview pairs and 18 Hand-Arm
+pairs, an unchanged human input yields median full-image SSIM of 0.956 and
+0.915 against the harmonized robot references. The corresponding median
+edit regions occupy 6.0\% and 15.0\% of the pixels and contain 99.74\% and
+99.98\% of the squared pixel difference. This diagnostic reuses the
+release's image alignment, mask alignment and scoring functions to measure
+the locality of the released edits.
+
+\section{Discussion}
+
+A control program can change its mind about targets without changing its mode.
+The point at which the distinction matters is whether the same inputs and
+contact assumptions still describe useful actions. A force amplitude alone
+cannot provide that answer. In this study, upward force breaks support
+more often than lateral force. The observable evidence for invoking another
+controller is loss of contact with sustained pose error. The usefulness of
+that decision depends on the existence of a reachable recovery action.
+
+For future experiments, we propose defining a phase boundary relative to
+the controller's feasible actions and remaining time. For a mode $m$, let
+$\Theta_m$ be its allowed timing, pose, and gain parameters, and let
+$c_m$ list the contact and margin conditions needed for its next milestone.
+On each observation, a bounded evaluator can ask whether any tested
+$\theta\in\Theta_m$ can still satisfy $c_m$ before the deadline. If the
+prediction fails persistently, the policy can invoke another tested control
+law or enter a safe hold. This is an operational criterion for spending more
+computation. The Pen guard uses measured contact and pose error as a simpler
+proxy. We have yet to calibrate the feasibility evaluator or establish its
+false-switch rate under noisy sensing.
+
+The catalog experiment reveals a separate generalization problem. A library
+can be small because it preserves coverage of the calibration resets, yet miss
+a valuable motion on an unseen reset. Profitably compressing experience for
+contact tasks likely requires summaries of reachable sets and grasp
+conditions, in addition to scores on a finite set of examples. If two
+possible physical regimes produce the same observation history but call for
+incompatible actions, a deterministic controller must choose the same action
+in both until additional evidence arrives. In that case a first-trial
+guarantee requires more information, a shared safe action or explicit
+restrictions on the possible regimes.
+
+Our measurements cover several hands and released simulation interfaces.
+The contact intervention specifically tests the ADROIT Pen morphology.
+The contact-aware branch has access to information that a physical system
+would have to estimate. The catalog planner has exact reset and dynamics
+access and still takes hundreds of milliseconds with the eight-motion
+configuration. The reported timing describes the tested computer under
+these workloads. The wrist-alignment experiments use known simulator
+landmarks. The larger benchmark agenda includes official policy evaluation
+on DexBench, DexArt, HandsOn, DexJoCo-X, BiDex-100, LabDex, DexJoCo2, and
+VTDexManip. HandEdit and DexH2R add separate image-editing and handover
+evaluation settings.
+
+\section{Reproducibility}
+
+The ADROIT lab provides separate commands to authenticate assets, check model
+dynamics, download the pinned data, run demonstration replays, calibrate
+recipes, evaluate policies, search and compress catalogs, and run force
+interventions. JSON reports contain individual seeded trials, success
+counts and timing. The live viewer displays the native Pen and Hammer
+scenes during calibration, inference, and testing. The engine, wrapper, and
+dataset versions are pinned independently. The source bundle includes the
+native renders shown here.
+
+\begin{thebibliography}{99}
+\bibitem{weng}
+Jiayi Weng. \emph{Learning Beyond Gradients}. 2026.
+\href{https://trinkle23897.github.io/learning-beyond-gradients/}{Project report}.
+\href{https://github.com/Trinkle23897/learning-beyond-gradients}{Experiment repository}.
+\href{https://github.com/Trinkle23897/beating-neural-nets}{Additional experiments}.
+
+\bibitem{dapg}
+Aravind Rajeswaran, Vikash Kumar, Abhishek Gupta, Giulia Vezzani, John
+Schulman, Emanuel Todorov, and Sergey Levine.
+\emph{Learning Complex Dexterous Manipulation with Deep Reinforcement Learning
+and Demonstrations}. Robotics: Science and Systems, 2018.
+\href{https://arxiv.org/abs/1709.10087}{arXiv:1709.10087}.
+
+\bibitem{calinon}
+Sylvain Calinon. A tutorial on task-parameterized movement learning and
+retrieval. \emph{Intelligent Service Robotics}, 9(1), 1--29, 2016.
+\href{https://doi.org/10.1007/s11370-015-0187-9}{doi:10.1007/s11370-015-0187-9}.
+
+\bibitem{henzinger}
+Thomas A. Henzinger. The theory of hybrid automata.
+\emph{IEEE Symposium on Logic in Computer Science}, 1996.
+\href{https://doi.org/10.1109/LICS.1996.561342}{doi:10.1109/LICS.1996.561342}.
+
+\bibitem{farama}
+Farama Foundation. \emph{Gymnasium-Robotics 1.4.3, ADROIT Hand}.
+\href{https://robotics.farama.org/envs/adroit_hand/index.html}{Environment specification}.
+\href{https://pypi.org/project/gymnasium-robotics/1.4.3/}{Pinned release}.
+
+\bibitem{mujoco}
+Emanuel Todorov, Tom Erez, and Yuval Tassa.
+MuJoCo: A physics engine for model-based control.
+\emph{IEEE/RSJ International Conference on Intelligent Robots and Systems},
+2012. \href{https://doi.org/10.1109/IROS.2012.6386109}{doi:10.1109/IROS.2012.6386109}.
+
+\bibitem{minari}
+Farama Foundation. \emph{Minari D4RL Human datasets}.
+\href{https://huggingface.co/datasets/farama-minari/D4RL/tree/a0fd465d1d9d253b075d532b270e03d8fb4f46e6}
+{Pinned dataset release}.
+
+\bibitem{pomdar}
+Davide Liconti, Yuning Zhou, Yasunori Toshimitsu, Ronan Hinchet, and
+Robert K. Katzschmann.
+\emph{A Benchmark of Dexterity for Anthropomorphic Robotic Hands}.
+\href{https://arxiv.org/abs/2604.09294}{arXiv:2604.09294}, 2026.
+
+\bibitem{dexjoco}
+Hanwen Wang et al. \emph{DexJoCo: A Benchmark and Toolkit for Task-Oriented
+Dexterous Manipulation on MuJoCo}.
+\href{https://arxiv.org/abs/2605.16257}{arXiv:2605.16257}, 2026.
+\href{https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/tree/077bbed4a3c9807ae88dad06842b7989533ab2bc}
+{Pinned demonstration dataset}.
+
+\bibitem{dexjocox}
+Xiangwei Jiang et al. \emph{DexJoCo-X: Benchmarking Action Representations
+for Multi-Hand Dexterous Manipulation}.
+\href{https://arxiv.org/abs/2610.03278}{arXiv:2610.03278}, 2026.
+
+\bibitem{handson}
+Tianwei Luo et al. \emph{HandsOn: A Large-Scale Simulation Benchmark for
+Generalizable Dexterous Manipulation}.
+\href{https://arxiv.org/abs/2610.26765}{arXiv:2610.26765}, 2026.
+\href{https://huggingface.co/datasets/Cyan666/HandsOn-Datasets/tree/0d8bd6a97aa92c3aacf717714285d973470f74d4/newton_wuji2}
+{Pinned Newton/Wuji2 release}.
+
+\bibitem{bidex}
+Robbyant Research. \emph{BiDex-100}.
+\href{https://robbyant-research.github.io/BiDex-100/document.html}{Benchmark documentation}.
+
+\bibitem{dexjoco2}
+DexJoCo Team. \emph{DexJoCo2: A Benchmark and Toolkit for Visuotactile Dexterous
+Manipulation}. 2026.
+\href{https://dexjoco.github.io/}{Project documentation}.
+\href{https://huggingface.co/datasets/DexJoCo/DexJoCo2-LeRobot/tree/63a7ad61483d3d9f12eca8f1cb6ccd7850cf21ad}
+{Pinned LeRobot release}.
+
+\bibitem{handedit}
+Zhenjie Yang et al. \emph{HandEdit: A Unified Benchmark for Egocentric Human-to-Robot
+Dexterous Hand Image Editing}.
+\href{https://arxiv.org/abs/2608.12122}{arXiv:2608.12122}, 2026.
+
+\bibitem{labdex}
+Zhipeng Tang et al. \emph{LabDex: A Hierarchical Benchmark for Dexterous
+Manipulation in Laboratories}.
+\href{https://arxiv.org/abs/2608.18618}{arXiv:2608.18618}, 2026.
+\href{https://huggingface.co/datasets/serandt/LabDex/tree/6e7a426890b29e9653aba2acaaea936907670e4d}
+{Pinned demonstration release}.
+\end{thebibliography}
+
+\end{document}

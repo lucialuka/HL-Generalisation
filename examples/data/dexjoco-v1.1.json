@@ -1,0 +1,210 @@
+{
+  "dataset": "DexJoCo/DexJoCo-Datasets-v1.1",
+  "revision": "077bbed4a3c9807ae88dad06842b7989533ab2bc",
+  "files": [
+    {
+      "path": "rand_obj/bimanual_assembly/data/chunk-000/file-000.parquet",
+      "sha256": "76a8d460d1923ab4bf8889675496b7b3dafa8990b1cd78be2c524ca96e24438e",
+      "bytes": 66297467,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/bimanual_assembly/data/chunk-000/file-000.parquet"
+    },
+    {
+      "path": "rand_obj/bimanual_assembly/meta/info.json",
+      "sha256": "acbfc71043af8cdfa170e011d7467fa8131307541b351c417981ad46e392837b",
+      "bytes": 4171,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/bimanual_assembly/meta/info.json"
+    },
+    {
+      "path": "rand_obj/bimanual_assembly/replay_initial_values.jsonl",
+      "sha256": "db1be6f034f66750c4a03a4b9ae7fdbd77c749e16cb3a3ea7fbff8c6b7b85f72",
+      "bytes": 53082,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/bimanual_assembly/replay_initial_values.jsonl"
+    },
+    {
+      "path": "rand_obj/bimanual_hanoi/data/chunk-000/file-000.parquet",
+      "sha256": "dd455637f0f88e0901afe396e135f438e096e958527c8e732ca60c7205641a7b",
+      "bytes": 104638118,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/bimanual_hanoi/data/chunk-000/file-000.parquet"
+    },
+    {
+      "path": "rand_obj/bimanual_hanoi/data/chunk-000/file-001.parquet",
+      "sha256": "b38af7fed6ba9c5743bb616b4d03bbd27d5aeb615fb1949664b69d91ff39acc6",
+      "bytes": 23351632,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/bimanual_hanoi/data/chunk-000/file-001.parquet"
+    },
+    {
+      "path": "rand_obj/bimanual_hanoi/meta/info.json",
+      "sha256": "a6fcbfc38a62c4794ca56003341f07b7f9c62015bde075d9c58e22293d0441af",
+      "bytes": 4172,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/bimanual_hanoi/meta/info.json"
+    },
+    {
+      "path": "rand_obj/bimanual_hanoi/replay_initial_values.jsonl",
+      "sha256": "8ca26136f5458dcd2249d85baa5d8a2157bcee4a4355615f971026acaf2d28b0",
+      "bytes": 29681,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/bimanual_hanoi/replay_initial_values.jsonl"
+    },
+    {
+      "path": "rand_obj/bimanual_microwave_cook/data/chunk-000/file-000.parquet",
+      "sha256": "b3b05d6b2a401db5b474c07cc9a829a35daaa6b31fe11f55cf61b45b7a8f4040",
+      "bytes": 84196639,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/bimanual_microwave_cook/data/chunk-000/file-000.parquet"
+    },
+    {
+      "path": "rand_obj/bimanual_microwave_cook/meta/info.json",
+      "sha256": "de4239c4b2172ed78e0887cd119f6a8d46fbe310a80f7795b7f61999bace7bd5",
+      "bytes": 4171,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/bimanual_microwave_cook/meta/info.json"
+    },
+    {
+      "path": "rand_obj/bimanual_microwave_cook/replay_initial_values.jsonl",
+      "sha256": "1dea882ab728bfe17a4c3e614265a2bd7424be11bb6b085fe07e5670da12bfad",
+      "bytes": 88475,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/bimanual_microwave_cook/replay_initial_values.jsonl"
+    },
+    {
+      "path": "rand_obj/bimanual_photograph/data/chunk-000/file-000.parquet",
+      "sha256": "aba557601a37dbdc77a81230b8918c6eefe4aa2316ff3ce292f3c0dd1ab9b2e6",
+      "bytes": 32689061,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/bimanual_photograph/data/chunk-000/file-000.parquet"
+    },
+    {
+      "path": "rand_obj/bimanual_photograph/meta/info.json",
+      "sha256": "e4d25ca3d7bb0cabdb4e4bfcb677e07ca1a909ad41269e34dfee9467a149f9bd",
+      "bytes": 4171,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/bimanual_photograph/meta/info.json"
+    },
+    {
+      "path": "rand_obj/bimanual_photograph/replay_initial_values.jsonl",
+      "sha256": "9b6aedaa3a7e22eec8b08d74614285075f8c6a21e0fdea04d5a233877058d6a4",
+      "bytes": 72279,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/bimanual_photograph/replay_initial_values.jsonl"
+    },
+    {
+      "path": "rand_obj/bimanual_unlock_ipad/data/chunk-000/file-000.parquet",
+      "sha256": "f3425b2f6e586e916376697556716b5206cbe9b1e2b94e2bcc9eb397eac1b0af",
+      "bytes": 39569646,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/bimanual_unlock_ipad/data/chunk-000/file-000.parquet"
+    },
+    {
+      "path": "rand_obj/bimanual_unlock_ipad/meta/info.json",
+      "sha256": "1d18591733d15e975678882b872a6960ef4ec85708fb5ca3d658d503e2b81613",
+      "bytes": 4171,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/bimanual_unlock_ipad/meta/info.json"
+    },
+    {
+      "path": "rand_obj/bimanual_unlock_ipad/replay_initial_values.jsonl",
+      "sha256": "4e2842f66af186a209ea8b06c39670632cae818e584f14f7cf3226238ac9bdaa",
+      "bytes": 47408,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/bimanual_unlock_ipad/replay_initial_values.jsonl"
+    },
+    {
+      "path": "rand_obj/click_mouse/data/chunk-000/file-000.parquet",
+      "sha256": "4e2ce0e9df866705e91ead9afe422ac6219edeb1d672889abd5b5e2e29f79989",
+      "bytes": 20741998,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/click_mouse/data/chunk-000/file-000.parquet"
+    },
+    {
+      "path": "rand_obj/click_mouse/meta/info.json",
+      "sha256": "eeea09bdb0d1bc06e43b8af0750ac5d46476f562278ae2162f11c25f517a8d6a",
+      "bytes": 5023,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/click_mouse/meta/info.json"
+    },
+    {
+      "path": "rand_obj/click_mouse/replay_initial_values.jsonl",
+      "sha256": "5ff69b0f297b880cf4a546e9298065dd9f01d94a3bea2a880351ba183133b130",
+      "bytes": 39770,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/click_mouse/replay_initial_values.jsonl"
+    },
+    {
+      "path": "rand_obj/fold_glasses/data/chunk-000/file-000.parquet",
+      "sha256": "389a2d913f2ee8d89d5929dcabbe532e3afb3e24af545679ac00fcc387310f86",
+      "bytes": 32741023,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/fold_glasses/data/chunk-000/file-000.parquet"
+    },
+    {
+      "path": "rand_obj/fold_glasses/meta/info.json",
+      "sha256": "4cb581ffb33d9a36417c44a7937dc50666913ff36839f1b92ff408c420991d08",
+      "bytes": 5023,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/fold_glasses/meta/info.json"
+    },
+    {
+      "path": "rand_obj/fold_glasses/replay_initial_values.jsonl",
+      "sha256": "35e096c8460eac06499d1de20b75709e5a3dddac0060c69395f16f2b0056068b",
+      "bytes": 52684,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/fold_glasses/replay_initial_values.jsonl"
+    },
+    {
+      "path": "rand_obj/hammer_nail/data/chunk-000/file-000.parquet",
+      "sha256": "e2a6f9ccaac74adcb6d86fefcbd4ffd9f640eee6c4358e42f6d8acfa3aab0518",
+      "bytes": 13198637,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/hammer_nail/data/chunk-000/file-000.parquet"
+    },
+    {
+      "path": "rand_obj/hammer_nail/meta/info.json",
+      "sha256": "d2e97fc98e6df3539475603cfa08682e647d565cf6eb48da97c1376307dd4791",
+      "bytes": 5023,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/hammer_nail/meta/info.json"
+    },
+    {
+      "path": "rand_obj/hammer_nail/replay_initial_values.jsonl",
+      "sha256": "cf192f39514d3e056042dd93b7398059cd84858d902041c84d9772caf2cdbe16",
+      "bytes": 49821,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/hammer_nail/replay_initial_values.jsonl"
+    },
+    {
+      "path": "rand_obj/pick_bucket/data/chunk-000/file-000.parquet",
+      "sha256": "895fe6eedb4cf64915e8e3dadd2c36131d51c2333fe9487b7e4eb12eb5c4dccb",
+      "bytes": 27463695,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/pick_bucket/data/chunk-000/file-000.parquet"
+    },
+    {
+      "path": "rand_obj/pick_bucket/meta/info.json",
+      "sha256": "1820c773997da998b07a3c985810468a7a6749e25854939088b6792c9c459868",
+      "bytes": 5023,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/pick_bucket/meta/info.json"
+    },
+    {
+      "path": "rand_obj/pick_bucket/replay_initial_values.jsonl",
+      "sha256": "88de0e6d2af749e96981446254733b0fc0f4980c6e77266bec9fa50950966449",
+      "bytes": 53872,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/pick_bucket/replay_initial_values.jsonl"
+    },
+    {
+      "path": "rand_obj/pinch_tongs/data/chunk-000/file-000.parquet",
+      "sha256": "3716540a6cc430c516a825b096c5133521ad0eec9435af2aa86dc88df28b3706",
+      "bytes": 24584741,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/pinch_tongs/data/chunk-000/file-000.parquet"
+    },
+    {
+      "path": "rand_obj/pinch_tongs/meta/info.json",
+      "sha256": "40b4d8db2269ff8f11f99ffe622e7e9e685e828da47861d7435b47561fc7103e",
+      "bytes": 5023,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/pinch_tongs/meta/info.json"
+    },
+    {
+      "path": "rand_obj/pinch_tongs/replay_initial_values.jsonl",
+      "sha256": "1c87eac55d134b257a4e27f5ff5f3494cbe9a77c61554bca84ba256da57ba6ac",
+      "bytes": 39394,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/pinch_tongs/replay_initial_values.jsonl"
+    },
+    {
+      "path": "rand_obj/water_plant/data/chunk-000/file-000.parquet",
+      "sha256": "23c9623b689a5b4114bb6131cce5b9ac1984a57a2d3e26dbecdc9c32043f87c8",
+      "bytes": 16790987,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/water_plant/data/chunk-000/file-000.parquet"
+    },
+    {
+      "path": "rand_obj/water_plant/meta/info.json",
+      "sha256": "1198ee981ee8db98d7c74d11a1616ccd3f955a9d407d9880f3ee7f51e57bba80",
+      "bytes": 5023,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/water_plant/meta/info.json"
+    },
+    {
+      "path": "rand_obj/water_plant/replay_initial_values.jsonl",
+      "sha256": "338a5d926fd4a695a144f9ad3f8b5a061c47dee758a75d5a6a451cb838f210aa",
+      "bytes": 49604,
+      "url": "https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1/resolve/077bbed4a3c9807ae88dad06842b7989533ab2bc/rand_obj/water_plant/replay_initial_values.jsonl"
+    }
+  ]
+}

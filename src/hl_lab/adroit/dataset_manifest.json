@@ -1,0 +1,62 @@
+{
+  "dataset": "farama-minari/D4RL",
+  "revision": "a0fd465d1d9d253b075d532b270e03d8fb4f46e6",
+  "files": [
+    {
+      "task": "pen",
+      "file": "metadata.json",
+      "bytes": 2511,
+      "sha256": "47fe7cc5864fef69d1aa98342d17f3c43f6043c963d84b1498c61a18538035f8",
+      "url": "https://huggingface.co/datasets/farama-minari/D4RL/resolve/a0fd465d1d9d253b075d532b270e03d8fb4f46e6/pen/human-v2/data/metadata.json"
+    },
+    {
+      "task": "pen",
+      "file": "main_data.hdf5",
+      "bytes": 2881961,
+      "sha256": "69f260198c9ec91ba3ec3aed7b7bdaebcc4d45be95df1b019c2a9ce754e57ada",
+      "url": "https://huggingface.co/datasets/farama-minari/D4RL/resolve/a0fd465d1d9d253b075d532b270e03d8fb4f46e6/pen/human-v2/data/main_data.hdf5"
+    },
+    {
+      "task": "door",
+      "file": "metadata.json",
+      "bytes": 2436,
+      "sha256": "8e5017ea919c20b4206ea54fedd90d10fa8cab10c66b163d02188055e47983a9",
+      "url": "https://huggingface.co/datasets/farama-minari/D4RL/resolve/a0fd465d1d9d253b075d532b270e03d8fb4f46e6/door/human-v2/data/metadata.json"
+    },
+    {
+      "task": "door",
+      "file": "main_data.hdf5",
+      "bytes": 3507448,
+      "sha256": "40e0171722e929196a6c19c3e4eb8edab4900d45edcaa39d86be9b6d565808bf",
+      "url": "https://huggingface.co/datasets/farama-minari/D4RL/resolve/a0fd465d1d9d253b075d532b270e03d8fb4f46e6/door/human-v2/data/main_data.hdf5"
+    },
+    {
+      "task": "hammer",
+      "file": "metadata.json",
+      "bytes": 2571,
+      "sha256": "a7b6933e85e4d44e98d410139bc3467ac0301bdf27830ca60b9a88e95f316a08",
+      "url": "https://huggingface.co/datasets/farama-minari/D4RL/resolve/a0fd465d1d9d253b075d532b270e03d8fb4f46e6/hammer/human-v2/data/metadata.json"
+    },
+    {
+      "task": "hammer",
+      "file": "main_data.hdf5",
+      "bytes": 6159280,
+      "sha256": "dba97a4abf115142a303fe425219c607527412b9df6f6e24882afb267f4eea56",
+      "url": "https://huggingface.co/datasets/farama-minari/D4RL/resolve/a0fd465d1d9d253b075d532b270e03d8fb4f46e6/hammer/human-v2/data/main_data.hdf5"
+    },
+    {
+      "task": "relocate",
+      "file": "metadata.json",
+      "bytes": 2480,
+      "sha256": "ade77536782c122df0666e618fee93b7c85ffe1247ddc2bcda574085a6e147f9",
+      "url": "https://huggingface.co/datasets/farama-minari/D4RL/resolve/a0fd465d1d9d253b075d532b270e03d8fb4f46e6/relocate/human-v2/data/metadata.json"
+    },
+    {
+      "task": "relocate",
+      "file": "main_data.hdf5",
+      "bytes": 5001616,
+      "sha256": "3a3ef46b93e8ed86daf1593264b16d9d136b13013a7e78a72ad624540b4a545e",
+      "url": "https://huggingface.co/datasets/farama-minari/D4RL/resolve/a0fd465d1d9d253b075d532b270e03d8fb4f46e6/relocate/human-v2/data/main_data.hdf5"
+    }
+  ]
+}

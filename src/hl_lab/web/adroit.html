@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ADROIT live laboratory</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; background: #101619; color: #eef1ed; }
+    * { box-sizing: border-box; }
+    main { max-width: 1160px; margin: 0 auto; padding: 38px 24px; }
+    header { display: flex; gap: 20px; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+    h1 { font-weight: 650; margin: 0; letter-spacing: -.045em; font-size: clamp(28px, 5vw, 44px); }
+    header p { color: #b4c1c1; margin: 2px 0 0; }
+    section { display: grid; grid-template-columns: minmax(0, 4fr) minmax(230px, 1.25fr); gap: 16px; }
+    figure { margin: 0; aspect-ratio: 16/9; display: grid; place-items: center; overflow: hidden; }
+    figure, aside { background: #182125; border: 1px solid #344245; border-radius: 12px; }
+    img { width: 100%; height: 100%; object-fit: contain; }
+    img[hidden] { display: none; }
+    figcaption { text-align: center; color: #b4c1c1; padding: 24px; }
+    aside { padding: 16px 18px; }
+    h2 { font-size: 16px; margin: 0; }
+    dl { margin: 12px 0 0; }
+    dl div { display: flex; gap: 12px; justify-content: space-between; padding: 8px 0; border-top: 1px solid #344245; }
+    dl [hidden] { display: none; }
+    dt { color: #b4c1c1; }
+    dd { margin: 0; font: 600 14px/1.7 ui-monospace, monospace; text-align: right; }
+    button { border: 0; border-radius: 8px; background: #cde993; color: #10200c; padding: 10px 16px; font: inherit; font-weight: 650; cursor: pointer; white-space: nowrap; }
+    button:disabled { opacity: .55; cursor: default; }
+    #detail { min-height: 1.5em; color: #b4c1c1; margin-bottom: 0; }
+    #error { color: #ffb1a7; }
+    @media (max-width: 790px) { section { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div><h1 id="task">ADROIT</h1><p id="stage">Connecting to MuJoCo</p></div>
+      <button id="run" type="button">Run trial</button>
+    </header>
+    <section aria-label="Experiment">
+      <figure>
+        <img id="scene" alt="Live MuJoCo view of the five-finger ADROIT hand" hidden>
+        <figcaption id="waiting">The live model appears when the trial starts.</figcaption>
+      </figure>
+      <aside aria-label="Trial telemetry">
+        <h2>Telemetry</h2>
+        <dl>
+          <div><dt>Simulation time</dt><dd id="time">—</dd></div>
+          <div><dt>Control tick</dt><dd id="tick">—</dd></div>
+          <div><dt>Controller</dt><dd id="mode">—</dd></div>
+          <div id="contact-row"><dt>Digits in contact</dt><dd id="contacts">—</dd></div>
+          <div><dt>Native goal</dt><dd id="goal">—</dd></div>
+          <div id="force-row"><dt>External force</dt><dd id="force">—</dd></div>
+          <div id="nail-row" hidden><dt>Nail travel</dt><dd id="nail">—</dd></div>
+        </dl>
+        <p id="detail" aria-live="polite"></p>
+        <p id="error" role="alert"></p>
+      </aside>
+    </section>
+  </main>
+  <script>
+    const element = id => document.getElementById(id);
+    const put = (id, text) => { if (element(id).textContent !== text) element(id).textContent = text; };
+    let frame = 0;
+
+    async function update() {
+      const response = await fetch("/state", {cache: "no-store"});
+      const state = await response.json();
+      const hammer = state.task === "hammer";
+      const labels = {calibration: "Calibration", inference: "Inference", test: hammer ? "Test" : "Disturbance test"};
+      put("task", hammer ? "ADROIT Hammer" : "ADROIT Pen");
+      put("stage", `${labels[state.stage]} · ${state.condition.replaceAll("-", " ")} · seed ${state.seed}`);
+      element("run").disabled = ["running", "planning"].includes(state.state);
+      if (state.frame !== frame) {
+        frame = state.frame;
+        element("scene").src = `/frame?v=${frame}`;
+        element("scene").hidden = false;
+        element("waiting").hidden = true;
+      }
+      put("time", state.tick ? `${state.time_s.toFixed(2)} s` : "—");
+      put("tick", state.tick ? String(state.tick) : "—");
+      put("mode", state.mode ?? "—");
+      element("contact-row").hidden = hammer;
+      element("force-row").hidden = hammer;
+      element("nail-row").hidden = !hammer;
+      put("contacts", !hammer && state.tick ? String(state.contacted_digits) : "—");
+      put("goal", state.tick ? (state.goal ? "Reached" : "Outside") : "—");
+      put("force", !hammer && state.tick ? `${Math.hypot(...state.force_n).toFixed(1)} N` : "—");
+      put("nail", hammer && state.tick ? `${state.nail_travel_mm.toFixed(1)} mm` : "—");
+      let detail = "";
+      if (state.state === "planning") detail = state.candidate_count ?
+        `Simulating motion ${state.candidates} of ${state.candidate_count}` : "Preparing the motion catalog";
+      if (state.result) {
+        const summary = hammer ? `${state.result.contact_audit.tool_nail_contact_substeps} contact substeps` :
+          `${state.result.recovery_switches} mode changes`;
+        detail = `${state.result.successful_ticks} goal ticks · ${summary}`;
+      }
+      put("detail", detail);
+      put("error", state.error ?? "");
+    }
+
+    element("run").addEventListener("click", async () => {
+      element("run").disabled = true;
+      try { await fetch("/run", {method: "POST"}); }
+      catch { put("error", "The local viewer is unavailable."); }
+    });
+    async function poll() {
+      try { await update(); }
+      catch { put("error", "The local viewer is unavailable."); }
+      setTimeout(poll, 65);
+    }
+    poll();
+  </script>
+</body>
+</html>

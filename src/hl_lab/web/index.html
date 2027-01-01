@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HL Control Lab</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>HL Control Lab</h1>
+    </div>
+    <div class="header-status"><span id="source">Simulation</span><span id="status" role="status"><i></i> Ready</span></div>
+  </header>
+
+  <main>
+    <section class="run-card" id="configuration" aria-label="Run configuration">
+      <div class="stage" aria-label="Experiment stage">
+        <button type="button" data-phase="training" aria-pressed="false">Training</button>
+        <button type="button" data-phase="inference" aria-pressed="false">Inference</button>
+        <button type="button" data-phase="testing" aria-pressed="true">Testing</button>
+      </div>
+      <form id="run-form">
+        <label>Scenario<select name="scenario"></select></label>
+        <label>Controller<select name="mode"></select></label>
+        <label>Seed<input type="number" name="seed" min="0" max="4294967295" value="1001" required></label>
+        <label>Speed<select name="speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+        <button class="primary" type="submit">Start run</button>
+        <button class="secondary" type="button" id="stop" disabled>Stop</button>
+      </form>
+    </section>
+    <div id="error" role="alert" hidden></div>
+
+    <div class="metrics" aria-label="Run metrics">
+      <div><span>Elapsed</span><strong id="elapsed">—</strong></div>
+      <div><span>Mean error</span><strong id="mae">—</strong></div>
+      <div><span>Control p99</span><strong id="latency">—</strong></div>
+      <div><span>Archive records</span><strong id="archive">—</strong></div>
+    </div>
+
+    <div class="layout">
+      <section class="panel signal">
+        <div class="panel-head">
+          <div><h2>Tracking</h2><p id="trace-subtitle">Plant measurement and reference</p></div>
+          <label class="channel">Channel <select id="channel" aria-label="Signal channel"><option value="0">1</option></select></label>
+        </div>
+        <div class="legend"><span><i class="actual-key"></i><b id="observed-label">Measured</b></span><span><i class="target-key"></i><b id="target-label">Reference</b></span><span id="command-legend"><i class="command-key"></i><b id="command-label">Command</b></span></div>
+        <canvas id="signal" role="img" aria-label="Live normalized measurement, reference and command versus time"></canvas>
+      </section>
+      <section class="panel plant">
+        <div class="panel-head"><div><h2>Plant</h2><p id="plant-kind">Waiting for a run</p></div><output id="structure">—</output></div>
+        <div id="plant-nodes" class="nodes"></div>
+        <p id="thermal-workload" hidden></p>
+        <dl class="parameters">
+          <div><dt>Loss rate</dt><dd id="loss-param">—</dd></div>
+          <div><dt>Input gain</dt><dd id="gain-param">—</dd></div>
+          <div><dt>Exchange rate</dt><dd id="link-param">—</dd></div>
+        </dl>
+      </section>
+      <section class="panel evidence">
+        <div class="panel-head"><div><h2>Phase evidence</h2><p id="evidence-subtitle">Held-out prediction residual</p></div><span id="gate">Waiting</span></div>
+        <div class="legend"><span><i class="actual-key"></i><b id="current-label">Current refit</b></span><span><i class="alternate-key"></i><b id="candidate-label">Best candidate</b></span></div>
+        <canvas id="evidence" role="img" aria-label="Live incumbent and alternative prediction errors versus time"></canvas>
+      </section>
+      <section class="panel events">
+        <div class="panel-head"><div><h2>Run events</h2><p id="trial-result">Events appear during a run</p></div></div>
+        <ol id="events"></ol>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

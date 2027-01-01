@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "name": "RC second-neighbor exchange",
+  "law": "linear",
+  "extra_delays": [],
+  "extra_offsets": [2],
+  "rationale": "In the development observation trace, a two-index exchange term lowered the four-step voltage residual from 14.83 to 1.19 parts per thousand at frame 380. The fitted rate stayed near 2.7/s across four late windows. The early window favored the uncoupled model. Compose the two-index exchange with the available delay blocks."
+}
