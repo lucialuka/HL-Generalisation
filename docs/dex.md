@@ -34,7 +34,7 @@ On the nominal reset the gait completed −2.032 shaft turns in 82.8 s and then 
 
 The same gait was repeated after six 1 mm pen shifts applied before the cradle. All six finished at or beyond two retained turns. An earlier stroke of 0.12 had dropped the two shifts along the palm's second tangent after the pen was left on one pad. The current stroke is 0.06 and the unload is 0.16. The shift results are in `results/dex/shaft-roll-perturbations.json`.
 
-This is rotation about the shaft. It is not the end-over-end heading change used by the Unitree Dex5s clips, and it is not a claim that the published ballistic bank is a spin.
+This is rotation about the shaft. On the same nominal trial the strict heading audit returned −0.008 turns, with directedness 0.013. The heading did not spin. This is not the end-over-end heading change used by the Unitree Dex5s clips, and it is not a claim that the published ballistic bank is a spin.
 
 The low-level command can also be written as a task-space impedance and inverted through the native position servo, \(u_i = q_i + \tau_i / k_i\). On the reset posture, an 8 mm index-tip step reduced the tracking error from 8.00 mm to 2.52 mm in 0.8 s, with an RMS error of 3.37 mm. The stall rule that deepens the little-finger unload lives in `src/hl_lab/dex/heuristic.py`. It did not fire on the six successful roll trials.
 
