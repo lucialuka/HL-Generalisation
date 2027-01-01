@@ -90,6 +90,28 @@ def register(parser: argparse.ArgumentParser) -> None:
         type=Path,
         default=Path("runs/adroit/commissioning/demonstrations.json"),
     )
+    spin = commands.add_parser(
+        "spin-audit", help="measure contact-retained turns in native Pen demonstrations"
+    )
+    spin.add_argument("--data", type=Path, default=DEFAULT_DATA)
+    spin.add_argument("--audit", type=Path, default=DEFAULT_REPORT)
+    spin.add_argument(
+        "--output",
+        type=Path,
+        default=Path("runs/adroit/control/pen-spin-demo-audit.json"),
+    )
+    spin_test = commands.add_parser(
+        "spin-test",
+        help="test a frozen Pen rotation and catch across reset perturbations",
+    )
+    spin_test.add_argument("actions", type=Path)
+    spin_test.add_argument("--audit", type=Path, default=DEFAULT_REPORT)
+    spin_test.add_argument("--trials", type=int, default=20)
+    spin_test.add_argument(
+        "--output",
+        type=Path,
+        default=Path("runs/adroit/control/pen-spin-fixed-plan.json"),
+    )
     fit = commands.add_parser(
         "train", help="fit the bounded controller recipes on calibration seeds"
     )
@@ -235,6 +257,30 @@ def execute(args: argparse.Namespace) -> None:
             from .demos import replay
 
             replay(tasks, args.data, args.audit, args.output)
+            print(args.output)
+        elif args.adroit_command == "spin-audit":
+            from .spin import audit_demonstrations
+
+            report = audit_demonstrations(args.data, args.audit, args.output)
+            print(
+                f"{report['sustained']}/{report['episodes']} sustained-spin demonstrations"
+            )
+            print(args.output)
+        elif args.adroit_command == "spin-test":
+            from .spin import test_plan
+
+            if args.trials < 1:
+                raise ValueError(
+                    "Spin test requires a positive number of perturbed trials"
+                )
+            report = test_plan(args.actions, args.audit, args.output, args.trials)
+            nominal = report["nominal"]
+            print(
+                f"{nominal['spin']['signed_turns']:.3f} turns and final grasp={nominal['hold']['held']}"
+            )
+            print(
+                f"{report['perturbed_spin_and_hold']}/{report['perturbed_trials']} perturbed spins with a final grasp"
+            )
             print(args.output)
         elif args.adroit_command == "train":
             from .benchmark import fit

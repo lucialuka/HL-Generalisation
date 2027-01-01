@@ -1,0 +1,144 @@
+{
+  "scope": "Strict in-hand spin audit of the repository's published open-loop ADROIT pen-spin bank",
+  "protocol": {
+    "minimum_normal_force_n": 0.02,
+    "minimum_planarity": 0.6,
+    "retention_radius_m": 0.12,
+    "maximum_centre_speed_m_s": 0.4,
+    "maximum_wrist_speed_rad_s": 2.0,
+    "maximum_contact_gap_s": 0.05,
+    "maximum_phase_step_rad": 1.5707963267948966,
+    "sustained_turns": 2.0,
+    "sustained_directedness": 0.85,
+    "maximum_airborne_fraction": 0.1
+  },
+  "published_claim": {
+    "metric": "hl_lab.adroit.spin.rotations",
+    "nominal_signed_turns": -2.0368953714317044,
+    "nominal_sustained": true
+  },
+  "strict_audit": [
+    {
+      "bank_index": 0,
+      "seed": 8921,
+      "verdict": "ballistic",
+      "sustained": false,
+      "net_turns": -0.2182509337724952,
+      "directedness": 1.0,
+      "airborne_fraction": 0.14646017699115044,
+      "contact_fraction": 0.8535398230088496,
+      "max_wrist_speed_rad_s": 18.576260978405724,
+      "max_palm_distance_mm": 106.13104037279336
+    },
+    {
+      "bank_index": 1,
+      "seed": 9601,
+      "verdict": "ballistic",
+      "sustained": false,
+      "net_turns": -0.23213651180327438,
+      "directedness": 1.0,
+      "airborne_fraction": 0.8809734513274337,
+      "contact_fraction": 0.11902654867256637,
+      "max_wrist_speed_rad_s": 13.305507520595306,
+      "max_palm_distance_mm": 347.4904008459863
+    },
+    {
+      "bank_index": 2,
+      "seed": 9603,
+      "verdict": "ballistic",
+      "sustained": false,
+      "net_turns": -0.22456431328298487,
+      "directedness": 1.0,
+      "airborne_fraction": 0.8761061946902655,
+      "contact_fraction": 0.12389380530973451,
+      "max_wrist_speed_rad_s": 14.190899501167966,
+      "max_palm_distance_mm": 320.85244440787824
+    },
+    {
+      "bank_index": 3,
+      "seed": 9605,
+      "verdict": "ballistic",
+      "sustained": false,
+      "net_turns": -0.12513291496681705,
+      "directedness": 1.0,
+      "airborne_fraction": 0.9022123893805309,
+      "contact_fraction": 0.09778761061946903,
+      "max_wrist_speed_rad_s": 11.76207947619644,
+      "max_palm_distance_mm": 401.8847132330982
+    },
+    {
+      "bank_index": 4,
+      "seed": 11005,
+      "verdict": "ballistic",
+      "sustained": false,
+      "net_turns": -0.2364910436104542,
+      "directedness": 1.0,
+      "airborne_fraction": 0.6964601769911505,
+      "contact_fraction": 0.3035398230088496,
+      "max_wrist_speed_rad_s": 12.816088638976089,
+      "max_palm_distance_mm": 321.69219177347526
+    },
+    {
+      "bank_index": 5,
+      "seed": 11011,
+      "verdict": "ballistic",
+      "sustained": false,
+      "net_turns": -0.2199518431962597,
+      "directedness": 1.0,
+      "airborne_fraction": 0.7314159292035398,
+      "contact_fraction": 0.2685840707964602,
+      "max_wrist_speed_rad_s": 13.145390571730621,
+      "max_palm_distance_mm": 283.93470724747266
+    },
+    {
+      "bank_index": 6,
+      "seed": 11013,
+      "verdict": "ballistic",
+      "sustained": false,
+      "net_turns": -0.11122814547156966,
+      "directedness": 1.0,
+      "airborne_fraction": 0.9119469026548672,
+      "contact_fraction": 0.08805309734513274,
+      "max_wrist_speed_rad_s": 11.072601156728709,
+      "max_palm_distance_mm": 427.1061194654292
+    },
+    {
+      "bank_index": 7,
+      "seed": 11014,
+      "verdict": "ballistic",
+      "sustained": false,
+      "net_turns": -0.20867761935682333,
+      "directedness": 1.0,
+      "airborne_fraction": 0.897787610619469,
+      "contact_fraction": 0.10221238938053097,
+      "max_wrist_speed_rad_s": 14.862577828414578,
+      "max_palm_distance_mm": 369.9715706920306
+    },
+    {
+      "bank_index": 8,
+      "seed": 11019,
+      "verdict": "ballistic",
+      "sustained": false,
+      "net_turns": -0.17966863327022933,
+      "directedness": 1.0,
+      "airborne_fraction": 0.8827433628318584,
+      "contact_fraction": 0.1172566371681416,
+      "max_wrist_speed_rad_s": 12.681015216338185,
+      "max_palm_distance_mm": 299.54552954478817
+    },
+    {
+      "bank_index": 9,
+      "seed": 11023,
+      "verdict": "ballistic",
+      "sustained": false,
+      "net_turns": -0.10131873536796622,
+      "directedness": 1.0,
+      "airborne_fraction": 0.9066371681415929,
+      "contact_fraction": 0.09336283185840707,
+      "max_wrist_speed_rad_s": 11.38606866201372,
+      "max_palm_distance_mm": 412.9092649409861
+    }
+  ],
+  "strict_sustained_count": 0,
+  "trials": 10
+}

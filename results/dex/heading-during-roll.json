@@ -1,0 +1,8 @@
+{
+  "scope": "Strict heading audit of the current shaft-roll gait on the nominal ADROIT reset",
+  "shaft_turns": -2.0319184460337785,
+  "heading_verdict": "oscillation",
+  "heading_net_turns": -0.007863449587594905,
+  "heading_directedness": 0.013207248627965063,
+  "heading_sustained": false
+}

@@ -1,0 +1,63 @@
+{
+  "verdict": "oscillation",
+  "sustained": false,
+  "net_turns": -0.08164102918246566,
+  "directedness": 0.38248484347448364,
+  "complete_revolutions": 0,
+  "mean_rate_rad_s": -0.28371997512297475,
+  "best_window": {
+    "start": 0,
+    "end": 904,
+    "duration_s": 1.8079999999998226,
+    "net_turns": -0.08164102918246566,
+    "gross_turns": 0.21344905706809295,
+    "directedness": 0.38248484347448364,
+    "complete_revolutions": 0,
+    "mean_rate_rad_s": -0.28371997512297475,
+    "revolution_times_s": [],
+    "revolution_period_cv": NaN,
+    "airborne_fraction": 0.05414364640883978,
+    "contact_fraction": 0.9458563535911603,
+    "mean_digits_in_contact": 1.6607734806629835,
+    "centre_drift_mm": 41.322509135628806,
+    "maximum_tilt_deg": 44.86074394724259
+  },
+  "windows": [
+    {
+      "start": 0,
+      "end": 904,
+      "duration_s": 1.8079999999998226,
+      "net_turns": -0.08164102918246566,
+      "gross_turns": 0.21344905706809295,
+      "directedness": 0.38248484347448364,
+      "complete_revolutions": 0,
+      "mean_rate_rad_s": -0.28371997512297475,
+      "revolution_times_s": [],
+      "revolution_period_cv": NaN,
+      "airborne_fraction": 0.05414364640883978,
+      "contact_fraction": 0.9458563535911603,
+      "mean_digits_in_contact": 1.6607734806629835,
+      "centre_drift_mm": 41.322509135628806,
+      "maximum_tilt_deg": 44.86074394724259
+    }
+  ],
+  "total_duration_s": 1.877999999999815,
+  "admissible_fraction": 0.9627659574468085,
+  "contact_fraction": 0.9127659574468086,
+  "airborne_fraction": 0.08723404255319149,
+  "maximum_palm_distance_mm": 123.79080801701535,
+  "maximum_wrist_speed_rad_s": 0.3828817028489825,
+  "rejected_phase_steps": 0,
+  "protocol": {
+    "minimum_normal_force_n": 0.02,
+    "minimum_planarity": 0.6,
+    "retention_radius_m": 0.12,
+    "maximum_centre_speed_m_s": 0.4,
+    "maximum_wrist_speed_rad_s": 2.0,
+    "maximum_contact_gap_s": 0.05,
+    "maximum_phase_step_rad": 1.5707963267948966,
+    "sustained_turns": 2.0,
+    "sustained_directedness": 0.85,
+    "maximum_airborne_fraction": 0.1
+  }
+}

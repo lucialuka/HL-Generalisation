@@ -25,6 +25,22 @@ See `runs/adroit/commissioning/report.json` for thresholds, residuals, the solve
 
 ## Reproduce the control study
 
+![Control architecture from native calibration to the command loop](figures/control-architecture.svg)
+
+[Edit the architecture in Excalidraw](figures/control-architecture.excalidraw)
+
+Calibration replays recordings in the released simulator and freezes a bank
+of usable motions. At reset, the controller selects a motion and sets its
+timing and coordinates. At command tick $t$, $q_t$ denotes the measured joints,
+$\hat q_t$ denotes the planned joints, and $k_t$ counts measured contacting
+digits. Dividing each joint error by the corresponding actuator half-range
+expresses it in normalized command units. The controller caps and scales that
+correction before adding it to the reference command $u_t^0$.
+
+![Two-mode Pen tracking and recovery rule](figures/control-recovery.svg)
+
+[Edit the recovery rule in Excalidraw](figures/control-recovery.excalidraw)
+
 ```sh
 uv run --locked --extra adroit hl adroit data
 uv run --locked --extra adroit hl adroit replay
@@ -126,6 +142,299 @@ uv run --locked --extra adroit hl adroit rollout-video --task hammer --stage tes
 
 These commands require FFmpeg for MP4 output and a working desktop OpenGL context on macOS. A camera-free run requires no display. The numerical test commands also run on Linux without a graphics backend.
 
+## Pen spinning with a final catch
+
+The heading counts later in this section use a loose retention rule: a 160 mm
+radius, a 5 mN contact threshold, an 80 ms contact gap, and no wrist-speed
+limit. Under that rule the nominal search was scored as 2.037 turns. The
+strict audit in `src/hl_lab/dex/measure.py` rejects the same bank as ballistic
+on all 10 stored motions. The nominal replay leaves hand contact, and the
+wrist speed reaches several radians per second. Those loose counts are not
+in-hand spins. The retained result on this plant is shaft rotation, reported
+in [the ADROIT hand note](dex.md): −2.032 turns on the nominal reset, held,
+with the clip moving around the barrel.
+
+The released ADROIT Pen task measures target reorientation. This spin test
+uses the same complete hand, pen, and physics over 4.52 seconds. The object
+moves under the native actuators and contact dynamics. The replayer adds
+colored end markers to the render so you can distinguish the two tips.
+
+![How the pen's signed angle is measured in the palm frame](figures/pen-spin-measure.svg)
+
+[Edit the spin measurement in Excalidraw](figures/pen-spin-measure.excalidraw)
+
+At each 2 ms integration step, the ordered bottom and top sites give a
+directed shaft vector. Rotating that vector by the inverse palm orientation
+moves it from the world frame into the palm frame. Subtracting its component
+along the local grasp-site $y$ axis gives the projected vector $r$. Between
+two samples, the dot product of the projections gives the cosine term and the
+cross product dotted with the plane normal gives the signed sine term.
+Using both in `atan2` gives the signed increment. Adding increments and
+dividing by $2\pi$ counts turns, with backward motion subtracting from the
+count.
+
+A retained interval begins with native hand contact. It ends after an
+80 ms hand-contact gap, outside contact, an insufficient shaft projection,
+or loss of proximity to the palm. The catch requires contact across the
+last 0.5 seconds, with centre motion within 2 mm and shaft variation within
+5 degrees.
+
+![Measured ADROIT pen turns, contacting digits, and the final grasp](figures/adroit-spin-trace.svg)
+
+| Test | Result |
+| --- | --- |
+| ADROIT Human action replays, 25 original resets | Largest retained excursion 0.289 turns. Zero complete turns. |
+| ADROIT nominal actuator search, loose heading score | 2.037 turns under the loose rule. The strict audit classifies the replay as ballistic. |
+| Frozen ADROIT motion, 20 small reset perturbations | Zero two-turn successes. Median excursion 0.867 turns, maximum 1.049. |
+| ADROIT short-horizon feedback, the same 20 perturbations | Zero two-turn successes. Median excursion 1.214 turns, maximum 1.245. |
+| Unitree Dex5s SuperMimic, published nominal simulation | 1,195/1,280 completed clips, 93.4%. |
+| Unitree Dex5s SuperMimic, published disturbed simulation | 1,105/1,280 completed clips, 86.3%. |
+| IQL on legacy D4RL Pen Human | Normalized reorientation return of 71.5. |
+
+Each ADROIT perturbation shifts the pen by up to 1 mm per horizontal axis
+and 1 degree on its native `OBJRx` joint at reset. The loose score checks two
+heading turns and a final catch. The strict audit does not accept that score
+as an in-hand spin. Unitree scores completion of a reference
+clip with position and tilt limits. The two Unitree conditions both use
+randomized simulation, and the disturbed one adds forces, joint freezes,
+and pose perturbations. The IQL row measures accumulated reward on the
+legacy goal-alignment task. [Unitree's evaluation and hardware video](https://github.com/unitreerobotics/unitree_dex5s_pen_spin/blob/3f11f6ecd60caf33df4acaa15f22f1a0933143ef/docs/RESULTS.md) · [IQL Table 3](https://arxiv.org/pdf/2110.06169)
+
+RoboPSer reports a mean 98% success across ten task-specific tests and
+500 trials on two physical hand platforms. Its Thumb-Around spin and catch
+succeeds in 49 of 50 trials. The method uses hardware optimization, a learned
+contact model and hardware reinforcement learning. [RoboPSer paper and demonstrations](https://arxiv.org/abs/2611.41908)
+
+The pinned Unitree reference files cover ten motions. The local audit
+fits a plane to each reference direction trace and measures 1.47–2.94
+turns across the clips. The publisher's simulations supply the success
+counts in the table. The local ADROIT spin and catch can be checked
+independently with the recorded actuator commands and the commissioned
+model.
+
+The feedback experiment predicts 120 ms of native motion from the current
+state and executes 40 ms before solving again. It scores centre, shaft, and
+joint tracking along the stored path. Every matched perturbation improves
+in retained excursion. The median per-episode decision p99 is 53.2 ms,
+with 204 of 2,260 decisions exceeding the 40 ms window.
+
+```sh
+b=runs/adroit/control
+uv run --locked --extra adroit hl adroit spin-audit
+uv run --locked --extra adroit hl adroit spin-test "$b/pen-spin-catch-242/actions.npy"
+PYTHONPATH=src .venv/bin/python examples/adroit_spin_video.py \
+  "$b/pen-spin-catch-242/actions.npy" "$b/pen-spin-catch-242/report.json" \
+  "$b/pen-spin-replay"
+PYTHONPATH=src OPENBLAS_NUM_THREADS=1 .venv/bin/python examples/adroit_spin_feedback.py \
+  "$b/pen-spin-catch-242/actions.npy" "$b/pen-spin-feedback-reproduction.json"
+```
+
+The original search begins with `--direction -1 --blocks 24 --population
+180`. The second run takes its first 150 ticks as the prefix and uses
+`--direction -1 --blocks 22 --population 180 --contact-shortlist 24`.
+The catch stage takes the first 242 ticks of that result and uses
+`--direction -1 --objective hold --blocks 14 --population 288
+--contact-shortlist 32`. All three use seed 8921, a 30-tick look-ahead, and
+commit 15 ticks at a time during calibration. The playback executes the
+frozen sequence. The results, commands, and two-camera replay are under
+`runs/adroit/control/pen-spin-*`.
+
+### Contact-triggered recovery on held-out resets
+
+The controller tracks the first rotation. At and after 1.04 s, once it has
+seen at least 0.93 retained turns, it switches if the tracking forecast
+would violate the retention rules or if rotation advances by less than
+0.025 turns over 160 ms while the pen is still retained. The switch gives
+the planner a 300 ms horizon to search for continued rotation. After two
+retained turns, the planner searches for a catch.
+
+The simulated contact readout counts load at every 2 ms physics step. Each
+forecast starts with the contact gap already measured by the controller. A
+second model adds solver contact sensors for candidate rollouts. Its
+positions and velocities exactly match direct integration on 47,460 audit
+steps, and its hand and outside contact predicates agree at every step.
+[MuJoCo contact sensor reference](https://mujoco.readthedocs.io/en/latest/XMLreference.html#sensor-contact)
+
+![Matched reset results and the measured phase of the recovered spin](figures/adroit-spin-recovery.svg)
+
+The counts below use the same loose heading score as the nominal search. They
+are not strict in-hand spin counts.
+
+| Controller | Median retained turns | At least two turns | Two turns and a catch |
+| --- | ---: | ---: | ---: |
+| Fixed replay | 0.969 | 0/20 | 0/20 |
+| Trajectory tracking | 1.088 | 1/20 | 0/20 |
+| Contact-triggered recovery | 1.722 | 8/20 | 7/20 |
+
+All 20 resets use fresh perturbations with the same bounds as the initial
+spin study. The controller configuration and motion library were fixed
+after five development cases. On held-out seed 9716, the recovery turned
+the pen 2.284 times within a 3.424 s retained interval and held it through
+the final half-second. The two-camera video replays the exact 452 measured
+commands from the same perturbed reset. The simulator waited for the
+planner during evaluation. All 567 turn and catch decisions exceeded
+their 120 ms interval. With eight sampled candidates per round, the
+median per-episode turn-decision p99 falls from 958 ms to 149 ms.
+That configuration misses 75 of 562 turn deadlines and completes
+one two-turn spin with zero qualifying catches.
+
+[Two-camera recovery replay](../runs/adroit/control/pen-spin-recovery-video/replay.mp4) · [Frozen motions, reports and checksums](../runs/adroit/control/pen-spin-recovery-artifacts.tar.gz)
+
+```sh
+b=runs/adroit/control
+for mode in fixed track; do
+  PYTHONPATH=src OPENBLAS_NUM_THREADS=1 .venv/bin/python examples/adroit_spin_recovery.py \
+    "$b/pen-spin-catch-242/actions.npy" "$b/pen-spin-$mode-reproduction" \
+    --cohort holdout --trials 20 "--$mode-only"
+done
+PYTHONPATH=src OPENBLAS_NUM_THREADS=1 .venv/bin/python examples/adroit_spin_recovery.py \
+  "$b/pen-spin-catch-242/actions.npy" "$b/pen-spin-recovery-reproduction" \
+  --cohort holdout --trials 20 --population 144 --library \
+  "$b/pen-spin-retained-reset/actions.npy" "$b/pen-spin-retained-prefix/actions.npy" \
+  "$b/pen-spin-search-negative/actions.npy" "$b/pen-spin-recovery-development/actions.npy"
+PYTHONPATH=src .venv/bin/python examples/adroit_spin_video.py \
+  "$b/pen-spin-recovery-staged-holdout/actions.npy" \
+  "$b/pen-spin-recovery-staged-holdout/trace.json" "$b/pen-spin-recovery-replay"
+```
+
+### Recovery with a running command clock
+
+The motion bank contains 10 spin-and-catch runs. It is built from the
+nominal reset and 29 calibration perturbations. Building the bank
+re-integrates every accepted motion and compares its native score and
+final hold with the collection report. It indexes each fragment by pen
+pose, velocities, finger position and retained rotation.
+
+Direct state lookup and forecast-based selection of stored fragments
+complete zero catches on the 20 pilot resets. The adaptive version adds
+variations in the joint commands. Eight directions in command space
+come from the four-knot changes in the stored motions. It also samples
+independent joint changes. It screens each candidate on an 80 ms prefix
+and runs the shortlist for 300 ms. On the pilot resets this completes
+two spins and catches, with a median per-episode turn p99 of 146 ms.
+The synchronous pilot waits for its decisions.
+
+![The command clock runs while a worker predicts and evaluates future commands](figures/control-paced-recovery.svg)
+
+[Edit the command-clock diagram in Excalidraw](figures/control-paced-recovery.excalidraw)
+
+In the wall-clock test, the simulator issues a command every 10 ms from
+its active queue. A separate worker copies the state and advances it
+through the commands already queued for the next 40 ms in tracking or
+80 ms in recovery. It plans for that future state. At the release tick,
+the command loop uses the most recent result available by the deadline
+that matches the current mode and exact predicted positions and
+velocities. It keeps executing the queue when a result misses its release
+or the controller has moved to another mode.
+
+The paced counts below also use the loose heading score.
+
+| Controller on 20 fresh perturbations | Median retained turns | Two turns | Two turns and a catch |
+| --- | ---: | ---: | ---: |
+| Nearest motion selected at reset | 0.936 | 0/20 | 0/20 |
+| Full recovery search, synchronous | 1.865 | 10/20 | 8/20 |
+| Adaptive library, synchronous | 1.347 | 1/20 | 0/20 |
+| Stored fragments with wall-clock forecasts | 1.131 | 1/20 | 1/20 |
+| Adaptive library with wall-clock forecasts | 1.293 | 4/20 | 3/20 |
+| Adaptive library with wall-clock forecasts, repeat | 1.374 | 2/20 | 1/20 |
+
+The first paced adaptive run applied 1,208 plans, including 184 intermediate
+results. It retired 15 plans after a mode change and missed zero
+publication deadlines. One of 9,040 perturbed commands overran its 10 ms
+period. The repeat applied 1,150 plans, missed one publication deadline,
+and overran five command periods. Both runs caught the pen on seed
+11214. Availability of intermediate results can vary with host timing.
+The full search catches eight pens on these same resets. All 560 of its
+turn and catch decisions take longer than 120 ms.
+The first run's normal-speed replay shows a 2.346-turn spin and catch
+on seed 11201.
+
+[Normal-speed two-camera replay](../runs/adroit/control/pen-spin-bank-paced-video/replay.mp4) · [Motion bank, command traces and timing reports](../runs/adroit/control/pen-spin-paced-artifacts.tar.gz)
+
+```sh
+b=runs/adroit/control
+PYTHONPATH=src OPENBLAS_NUM_THREADS=1 .venv/bin/python examples/adroit_spin_library.py \
+  build "$b/pen-spin-catch-242/actions.npy" "$b/pen-spin-bank-rebuilt.npz" \
+  "$b/pen-spin-bank-development-0" "$b/pen-spin-bank-library-0" \
+  "$b/pen-spin-bank-library-8" "$b/pen-spin-bank-library-16"
+PYTHONPATH=src OPENBLAS_NUM_THREADS=1 .venv/bin/python examples/adroit_spin_paced.py \
+  "$b/pen-spin-catch-242/actions.npy" "$b/pen-spin-bank-rebuilt.npz" \
+  "$b/pen-spin-bank-paced-reproduction" --policy adaptive --cohort confirmation \
+  --trials 20 --track-candidates 38 --track-lead 4 --turn-lead 8
+```
+
+Use the native viewer to watch the modes and retained turns during control.
+The viewer renders a copy of the live state. The timing table uses the
+headless runs.
+
+```sh
+b=runs/adroit/control
+PYTHONPATH=src OPENBLAS_NUM_THREADS=1 .venv/bin/mjpython examples/adroit_spin_paced.py \
+  "$b/pen-spin-catch-242/actions.npy" "$b/pen-spin-bank-rebuilt.npz" \
+  "$b/pen-spin-live-reproduction" --policy adaptive --cohort confirmation \
+  --offset 13 --trials 1 --track-candidates 38 --track-lead 4 --turn-lead 8 --view
+```
+
+### Changing the grip for a wider Dex5s pen
+
+Weng's CPU evaluator drops the pen into a fixed-wrist, 22-joint Dex5s hand.
+A trial passes when the hand touches the pen, keeps it off the floor for
+60 seconds, and accumulates 10 effective turns. The policy uses one noisy
+pose observation to select a starting point in eight target poses.
+[Weng's experiment and CPU evaluator](https://trinkle23897.github.io/beating-neural-nets/)
+
+With a thicker pen, the same joint targets change contact clearance.
+The update measures loaded contacts during one eight-second run with the
+original pen. At each contact, it projects the finger's position Jacobian
+onto the outward contact normal. That row predicts the normal displacement
+from a small joint adjustment. The desired displacement is the increase
+in radius projected onto the same normal. A regularized least-squares
+fit assigns one correction to each pose. We also test pooling the contacts
+into a single shared correction. Both inherit the original phase selector
+and command timing. The fit uses no drops with the thicker pen.
+
+| Pen | Policy | Public CPU drops | Fresh CPU drops |
+| --- | --- | ---: | ---: |
+| 16 mm | Weng's 365-byte program | 111/128 | 217/256 |
+| 17.6 mm | Weng's original, frozen | 113/128 | 203/256 |
+| 17.6 mm | Weng's published wider-pen update | 118/128 | 225/256 |
+| 17.6 mm | Shared geometric offset | 115/128 | 225/256 |
+| 17.6 mm | Per-pose geometric offset | 120/128 | 220/256 |
+
+The fit and export take about 1 ms after 0.19–0.40 s of nominal integration
+and contact extraction. Both generated policies are byte-identical across
+the two benchmark launches. On the 256 fresh drops, the shared offset gains
+29 and loses seven relative to the frozen policy. The per-pose offset gains
+26 and loses nine. The wider model uses the same 35 g pen mass and updates
+the inertia to match the wider cylinder.
+
+```sh
+b=runs/adroit/benchmarks/weng-pen-spin
+repository=Trinkle23897/beating-neural-nets
+revision=534a76f5f96d96003623579c8688f964e093af1e
+mkdir -p "$b/upstream/unitree"
+for file in eval.py 365b.py 365b-thick.py; do
+  curl -fLS "https://raw.githubusercontent.com/$repository/$revision/unitree/$file" \
+    -o "$b/upstream/unitree/$file"
+done
+curl -fLS "https://media.githubusercontent.com/media/$repository/$revision/unitree/scene.npz" \
+  -o "$b/upstream/unitree/scene.npz"
+uv venv --python 3.12 "$b/.venv"
+uv pip install --python "$b/.venv/bin/python" mujoco==3.15.0 numpy==2.2.6
+OPENBLAS_NUM_THREADS=1 "$b/.venv/bin/python" examples/weng_pen_spin.py \
+  "$b/upstream/unitree" "$b/local-results"
+OPENBLAS_NUM_THREADS=1 "$b/.venv/bin/python" examples/weng_pen_spin.py \
+  "$b/upstream/unitree" "$b/local-confirmation" --seed 983700 --trials 256
+```
+
+To watch the updated grip at real speed, run the released evaluator with
+`--view --trials 1`. Use `mjpython` on macOS.
+
+```sh
+"$b/.venv/bin/mjpython" "$b/upstream/unitree/eval.py" \
+  "$b/local-results/geometry_per_pose.py" --thick --seed 845275 --trials 1 --view
+```
+
 ## External benchmarks
 
 The simulators use different hands, action contracts, state inputs, and success definitions. The following experiments report each task outcome under its stated access to simulator geometry.
@@ -201,18 +510,30 @@ Success requires the box to remain inside the basket and every bottom reference 
 
 Two saved motions per hand and task yielded 84 source replays. The stock goal fired in 73 trials, including eight that terminated before the saved final tick. The strict replay required the full saved action sequence, the stock task goal, and a maximum recorded-state error of `2e-5`. Twenty-seven trials met all three conditions. The Pick Bucket calibration bank retained 38 of 56 motions after a separate native outcome and phase check.
 
-| Hand | Calibrated motions | Raw | Box frame | Box to basket |
-| --- | ---: | ---: | ---: | ---: |
-| Allegro | 6 | 8/20 | 14/20 | 17/20 |
-| Inspire | 8 | 14/20 | 9/20 | 20/20 |
-| LEAP | 6 | 15/20 | 9/20 | 20/20 |
-| LinkerHand L20 | 7 | 7/20 | 7/20 | 14/20 |
-| Sharpa Wave | 4 | 5/20 | 3/20 | 19/20 |
-| Wuji | 1 | 2/20 | 3/20 | 13/20 |
-| XHand | 6 | 7/20 | 8/20 | 20/20 |
-| **Total** | **38** | **58/140** | **53/140** | **123/140** |
+| Hand | Calibrated motions | Raw | Box frame | Box to basket | RGB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Allegro | 6 | 8/20 | 14/20 | 17/20 | 14/20 |
+| Inspire | 8 | 14/20 | 9/20 | 20/20 | 19/20 |
+| LEAP | 6 | 15/20 | 9/20 | 20/20 | 19/20 |
+| LinkerHand L20 | 7 | 7/20 | 7/20 | 14/20 | 14/20 |
+| Sharpa Wave | 4 | 5/20 | 3/20 | 19/20 | 17/20 |
+| Wuji | 1 | 2/20 | 3/20 | 13/20 | 9/20 |
+| XHand | 6 | 7/20 | 8/20 | 20/20 | 18/20 |
+| **Total** | **38** | **58/140** | **53/140** | **123/140** | **110/140** |
 
 The two-frame controller succeeds on 68 scenes where raw replay fails. Raw replay succeeds on three scenes where the two-frame controller fails. The paired gain is 46.4 percentage points, with a 95% bootstrap interval of 36.4 to 56.4 points when resampling the 20 scene seed indices across all hands. Two of the 17 two-frame failures miss the deposit. The other 15 reach stable support and wrist clearance before failing the loaded lift. Median selection and NumPy file loading take 10.7 ms. The median of per-episode chunk inference p99 values is 0.65 ms for two-frame control. Timing excludes simulation and observation time.
+
+The RGB policy estimates the two reset poses from the released front camera,
+then uses the published robot state to track the registered motion. It
+fits the projected CAD outlines to red image regions and estimates table
+height from the back edge. The pose calibration uses 175 published
+training resets and is checked on 175 separate training resets. Each
+official test scene uses the same evaluation budget as its exact-pose
+pair. Median test pose error is 1.74 mm for the box and 1.58 mm for the
+basket. The first chunk takes a median 15.8 ms from observation handoff to
+command return, with a 47.9 ms 95th percentile. The 13-success net change
+from exact poses is a paired loss of 9.3 percentage points. Resampling
+the 20 seed indices gives a 95% interval of −17.1 to −0.7 points.
 
 Use the release's replay environment or the local Python 3.11 port. The audit and test runners accept `--resume` with the same report path, episode selection, and numerical environment. Each completed episode is written to the report's `.episodes.jsonl` file.
 
@@ -227,6 +548,20 @@ OPENBLAS_NUM_THREADS=1 "$dexpy" examples/dexjocox_pick_bucket.py fit \
 OPENBLAS_NUM_THREADS=1 "$dexpy" examples/dexjocox_pick_bucket.py test \
   "$dexjocox/upstream" "$dexjocox/native-data" "$dexjocox/pick-bucket-heldout.json" \
   --fit-file "$dexjocox/pick-bucket-fit-8.json" --first 50 --count 20
+```
+
+The RGB capture and evaluation require the native MuJoCo renderer.
+
+```sh
+export MUJOCO_GL=glfw
+"$dexpy" examples/dexjocox_vision.py capture \
+  "$dexjocox/upstream" "$dexjocox/native-data" "$dexjocox/rgb-calibration"
+"$dexpy" examples/dexjocox_vision.py fit \
+  "$dexjocox/rgb-calibration" "$dexjocox/rgb-pose-fit.json"
+"$dexpy" examples/dexjocox_rgb_control.py \
+  "$dexjocox/upstream" "$dexjocox/native-data" "$dexjocox/pick-bucket-fit-8.json" \
+  "$dexjocox/rgb-pose-fit.json" "$dexjocox/pick-bucket-heldout.json" \
+  "$dexjocox/pick-bucket-rgb.json" --first 50 --count 20
 ```
 
 The replayer draws the native model from separate MuJoCo data and verifies the scored goal, event ticks, and command clipping after rendering. The paired Allegro example shows the fixed replay lifting an empty basket and the two-frame controller lifting the loaded basket. The verified trajectories are under `runs/adroit/benchmarks/dexjocox/pick-bucket-allegro-52-{raw,two-frame}`.
@@ -303,6 +638,50 @@ python examples/dexjoco2_phase_plot.py "$dexjoco2/dataset" "$dexjoco2/tactile-gu
 
 Use NumPy and PyArrow for scoring, and Matplotlib for the plot. The fetcher authenticates the pinned release and downloads approximately 635 MB of numeric tables and metadata. It excludes video. The local run used the public mirror via `--hub https://hf-mirror.com` and verified the release digests.
 
+### VTDexManip tactile contact forecasts
+
+The released human glove archives cover 2,032 recordings, 565,328 frames,
+five wearers and ten activities. Every frame contains 20 tactile values.
+The authors' preprocessor defines contact as a raw signal above 0.2.
+Each test recording is scored with models trained on other wearers
+performing other activities. The target is contact on each pad eight
+frames ahead. An onset window starts in free space and ends in contact.
+A release window starts in contact and ends in free space.
+[VTDexManip dataset and preprocessing](https://github.com/LQTS/VTDexManipPretraining/tree/595ed0f4ee238b83e61957423431a49fce0b7074) · [Pinned archive mirror](https://huggingface.co/datasets/wuliwuling/VTDexmanip/tree/ca68c6ba2166b10dc6470cc3cb87ab30b2664557)
+
+| Recorded signals | Contact F1 | Onset recall | Release recall | False changes in stable windows |
+| --- | ---: | ---: | ---: | ---: |
+| Last contact state | 71.51% | 0.00% | 0.00% | 0.00% |
+| Raw trend | 70.63% | 8.92% | 27.90% | 1.12% |
+| Pooled ridge | 53.02% | 0.05% | 67.17% | 3.31% |
+| Contact-conditioned ridge | 70.78% | 0.04% | 6.19% | 0.22% |
+
+Both ridge models use current signal, changes over one, four and eight
+frames, contact on the other pads and sample age. Conditioning fits a
+separate coefficient vector for each pad in free space and in contact.
+The conditioned model lowers false changes to 0.22% and catches fewer
+release windows than the pooled fit. Six-frame synthetic outages on
+individual pads raise its false-change rate to 0.44%, with 7.94% release
+recall. These are forecasts from the human tactile stream. The official
+robot policy benchmark runs six tasks in Isaac Gym.
+[VTDexManip benchmark](https://github.com/LQTS/VTDexManip)
+
+```sh
+b=runs/adroit/benchmarks/vtdexmanip
+release=ca68c6ba2166b10dc6470cc3cb87ab30b2664557
+mkdir -p "$b"
+for archive in info.tar.gz tactile.tar.gz; do
+  curl -fLS "https://huggingface.co/datasets/wuliwuling/VTDexmanip/resolve/$release/$archive" \
+    -o "$b/$archive"
+done
+OPENBLAS_NUM_THREADS=1 .venv/bin/python examples/vtdexmanip_tactile.py \
+  "$b" "$b/contact-forecast-reproduction.json"
+```
+
+The loader verifies both archive digests and reads the JSON member for
+each recording. Dataset credit goes to Qingtao Liu and coauthors. The
+data license is [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
 ### LabDex skill composition
 
 Use the atomic clips for placing a flask and activating its heater to forecast commands in recorded two-skill episodes. Two cohorts have 48 compositional episodes each, with disjoint identifiers and zero shared nonconstant action windows of 10 ticks. Before fitting each library, the script compares the action streams and excludes source clips that repeat a test window. In the first cohort, 48 of 96 candidate atomic clips appear in their entirety inside the test trajectories. In the fresh cohort, 27 do.
@@ -343,7 +722,7 @@ handedit=runs/adroit/benchmarks/handedit
 | HandsOn | The offline Newton/Wuji2 audit covers 150 episodes, three tasks, and 189,086 recorded substeps. Native replay uses the released Linux RTX toolchain. | [HandsOn](https://github.com/TsinghuaC3I/HandsOn) |
 | LabDex | Two 48-episode composition cohorts have offline 250 ms command forecasts and source-overlap audits. Official simulator code is forthcoming. | [LabDex](https://zhipeng-tang.github.io/LabDex/) |
 | DexJoCo2 | 144 upstream CPU tests passed. Offline tactile phase evaluation covers the 18-task numeric release. The native Isaac Sim policy run remains open. | [DexJoCo2](https://dexjoco.github.io/) |
-| VTDexManip | Official visuotactile checkpoint evaluator uses CUDA. | [VTDexManip](https://github.com/LQTS/VTDexManip) |
+| VTDexManip | Offline contact forecasting covers all 2,032 recorded tactile sequences, with subject and activity holdouts. Native robot policy evaluation requires the Isaac Gym and CUDA setup. | [Evaluator](https://github.com/LQTS/VTDexManip) · [Data and preprocessing](https://github.com/LQTS/VTDexManipPretraining) |
 | HandEdit | Twelve published offline evaluator tests passed, and 36 test-preview image pairs have unchanged-input scores. The complete editor benchmark uses a separate protocol. | [HandEdit](https://github.com/HandEdit/HandEdit) |
 | DexH2R | Human-to-robot handover with a separate data and evaluation protocol. | [DexH2R](https://dexh2r.github.io/) |
 

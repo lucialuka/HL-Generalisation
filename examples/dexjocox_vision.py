@@ -157,16 +157,17 @@ class PoseEstimator:
         observed = image_support(rgb) + np.array(calibration["outline_bias_px"])
         frames = []
         losses = []
+
+        def errors(params, shape, z, support):
+            x, y, yaw = params
+            points = Rotation.from_rotvec([0, 0, yaw]).apply(shape) + [x, y, z]
+            return pixel_support(self.camera.project(points)) - support
+
         for index, (shape, obj) in enumerate(
             zip(self.hulls, self.objects, strict=True)
         ):
             z = obj["nominal_pose"][2] + height_shift
             center = np.asarray(obj["xy_start"])
-
-            def errors(params):
-                x, y, yaw = params
-                points = Rotation.from_rotvec([0, 0, yaw]).apply(shape) + [x, y, z]
-                return pixel_support(self.camera.project(points)) - observed[index]
 
             min_bound = np.r_[center - 0.09, -np.deg2rad(15)]
             max_bound = np.r_[center + 0.09, np.deg2rad(15)]
@@ -176,6 +177,7 @@ class PoseEstimator:
                     least_squares(
                         errors,
                         np.r_[center, yaw],
+                        args=(shape, z, observed[index]),
                         bounds=(min_bound, max_bound),
                         x_scale=[0.04, 0.04, 0.15],
                         loss="soft_l1",

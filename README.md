@@ -72,6 +72,8 @@ uv run --no-editable --extra adroit hl adroit render pen
 
 The ADROIT commands check all four official v2 environments and render the complete wrist, palm and fingers. The dexterity guide covers the held-out controls, live Pen and Hammer dashboards, and policy experiments in PoMDAR, DexJoCo, and BiDex-100. [ADROIT lab guide](docs/adroit.md)
 
+The earlier Pen heading counts used a loose retention rule and are not in-hand spins under the strict audit. The retained result on the unmodified hand is shaft rotation, with the replay and the six 1 mm shifts, in the [ADROIT hand note](docs/dex.md). The older heading study, including the loose scores, is in the [Pen spin study](docs/adroit.md#pen-spinning-with-a-final-catch).
+
 Run `hl physics live cloth` or `hl physics live acrobat` with the physics extra to open the [earlier 3-D viewer](http://127.0.0.1:8780).
 
 ## Replay a physical experiment

@@ -16,7 +16,9 @@ WIDTH, HEIGHT, FPS = 960, 540, 25
 
 
 @contextmanager
-def recording(model, directory, camera, options, *, fps=FPS):
+def recording(
+    model, directory, camera, options, *, fps=FPS, scene_edit=None, image_edit=None
+):
     ffmpeg = shutil.which("ffmpeg")
     if ffmpeg is None:
         raise ValueError("FFmpeg is needed to encode the native replay")
@@ -67,7 +69,11 @@ def recording(model, directory, camera, options, *, fps=FPS):
             )
             mujoco.mj_forward(model, copied)
             renderer.update_scene(copied, camera=camera, scene_option=options)
+            if scene_edit is not None:
+                scene_edit(renderer.scene, copied)
             pixels = renderer.render()
+            if image_edit is not None:
+                pixels = image_edit(pixels, copied.time)
             if still is not None:
                 Image.fromarray(pixels).save(directory / still)
             if data.time >= next_frame - 1e-8:

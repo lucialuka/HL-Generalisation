@@ -1,0 +1,128 @@
+{
+  "engine": "MuJoCo 4.2.0",
+  "passed": true,
+  "checks_run": 12,
+  "checks_passed": 12,
+  "checks": [
+    {
+      "name": "free fall under constant gravity",
+      "reference": -0.22625000000000006,
+      "measured": -0.2287024999999975,
+      "tolerance": 0.0049050000000000005,
+      "units": "m",
+      "note": "semi-implicit Euler bias bound g*dt*t/2 = 2.453e-03 m",
+      "error": 0.002452499999997443,
+      "passed": true
+    },
+    {
+      "name": "projectile range",
+      "reference": 0.9030472819714618,
+      "measured": 0.9030000000000007,
+      "tolerance": 0.005,
+      "units": "m",
+      "note": "flight time 0.4515 s",
+      "error": 4.728197146108837e-05,
+      "passed": true
+    },
+    {
+      "name": "simple pendulum period",
+      "reference": 1.2687479698438826,
+      "measured": 1.2691047966846778,
+      "tolerance": 0.0025374959396877654,
+      "units": "s",
+      "note": "5 downward zero crossings, amplitude 0.05 rad",
+      "error": 0.000356826840795188,
+      "passed": true
+    },
+    {
+      "name": "contact restitution, damping ratio 0.05",
+      "reference": 1.0,
+      "measured": 0.8680980989900307,
+      "tolerance": 0.2,
+      "units": "restitution coefficient",
+      "note": "impact speed -2.9714 m/s, rebound 2.5795 m/s; residual loss is contact damping",
+      "error": 0.13190190100996935,
+      "passed": true
+    },
+    {
+      "name": "sliding block stopping distance",
+      "reference": 0.28669724770642196,
+      "measured": 0.28650712656893207,
+      "tolerance": 0.01720183486238532,
+      "units": "m",
+      "note": "mu = 0.4, initial speed 1.5 m/s, deceleration mu*g = 3.924 m/s^2",
+      "error": 0.0001901211374898959,
+      "passed": true
+    },
+    {
+      "name": "incline below friction threshold",
+      "reference": 0.0,
+      "measured": 0.0,
+      "tolerance": 0.0,
+      "units": "slip flag",
+      "note": "angle 21.57 deg, critical 26.57 deg, slid 1.16 mm in 1 s after settling",
+      "error": 0.0,
+      "passed": true
+    },
+    {
+      "name": "incline above friction threshold",
+      "reference": 1.0,
+      "measured": 1.0,
+      "tolerance": 0.0,
+      "units": "slip flag",
+      "note": "angle 31.57 deg, critical 26.57 deg, slid 1244.77 mm in 1 s after settling",
+      "error": 0.0,
+      "passed": true
+    },
+    {
+      "name": "linear momentum conservation in collision",
+      "reference": 0.0,
+      "measured": 0.0,
+      "tolerance": 1e-06,
+      "units": "kg m/s",
+      "note": "unequal masses, head-on, gravity enabled",
+      "error": 0.0,
+      "passed": true
+    },
+    {
+      "name": "energy drift, RK4 integrator",
+      "reference": 0.0,
+      "measured": 1.9210406115067333e-09,
+      "tolerance": 1e-06,
+      "units": "relative",
+      "note": "initial energy -0.373247 J, amplitude 1.2 rad, dt 0.5 ms, 10 s",
+      "error": 1.9210406115067333e-09,
+      "passed": true
+    },
+    {
+      "name": "energy drift, implicitfast integrator",
+      "reference": 0.0,
+      "measured": 0.0021455750080152276,
+      "tolerance": 0.005,
+      "units": "relative",
+      "note": "first-order integrator; drift falls proportionally with the timestep",
+      "error": 0.0021455750080152276,
+      "passed": true
+    },
+    {
+      "name": "timestep convergence ratio",
+      "reference": 2.0,
+      "measured": 1.9999999999987776,
+      "tolerance": 0.35,
+      "units": "error ratio",
+      "note": "errors ['9.810e-03', '4.905e-03', '2.452e-03'] m at dt = 4, 2, 1 ms",
+      "error": 1.2223555501122974e-12,
+      "passed": true
+    },
+    {
+      "name": "bitwise determinism of repeated rollout",
+      "reference": 0.0,
+      "measured": 0.0,
+      "tolerance": 0.0,
+      "units": "max state difference",
+      "note": "identical model, identical initial state, 1000 steps",
+      "error": 0.0,
+      "passed": true
+    }
+  ]
+}
