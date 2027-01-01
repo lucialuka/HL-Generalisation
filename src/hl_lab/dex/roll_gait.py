@@ -7,7 +7,9 @@ driving finger returns without dragging the barrel backward and the unload is
 deepened when the recent roll rate falls.
 
 The wrist stays at the cradle target. Every counted turn is produced by the
-little-finger stroke.
+little-finger stroke. The return and reseat are 0.07 s: a 0.10 s return left
+the pad loaded long enough to drag the clip backward and cut directedness to
+about 0.66.
 """
 
 from __future__ import annotations
@@ -46,8 +48,8 @@ class RollGaitConfig:
     finish_unload: float = 0.16
     drive_s: float = 0.18
     unload_s: float = 0.08
-    back_s: float = 0.10
-    seat_s: float = 0.10
+    back_s: float = 0.07
+    seat_s: float = 0.07
     window_cycles: int = 20
     stall_deg: float = 25.0
     target_turns: float = 2.04
